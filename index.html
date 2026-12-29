@@ -569,17 +569,15 @@
               </div>
             </div>
             <div class="space-y-2">
-              <div>
+              <div class="relative">
                 <label for="trf-search" class="block text-sm font-semibold text-slate-700 mb-1">Cari / Scan Barang</label>
-                <div class="flex gap-1.5 mb-2">
-                  <input id="trf-search" type="search" placeholder="Ketik nama / scan barcode..." class="flex-1 min-w-0 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-[15px] focus:outline-none focus:ring-2 focus:ring-teal-600">
-                  <button id="trf-scan-btn" type="button" title="Scan barcode barang transfer" class="shrink-0 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-sm font-bold px-3 rounded-xl">📷 Scan</button>
-                </div>
-                <label for="trf-product" class="block text-xs font-semibold text-slate-500 mb-1">Pilih Barang</label>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5">
                   <button id="trf-thumb-btn" type="button" title="Klik untuk perbesar gambar" class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center text-xl shrink-0 overflow-hidden cursor-zoom-in">📦</button>
-                  <select id="trf-product" class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-[15px] font-bold"></select>
+                  <input id="trf-search" type="search" autocomplete="off" placeholder="Ketik nama / scan barcode..." class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-3 py-2 text-[15px] font-semibold focus:outline-none focus:ring-2 focus:ring-teal-600">
+                  <button id="trf-scan-btn" type="button" title="Scan barcode barang transfer" class="shrink-0 h-10 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-sm font-bold px-3 rounded-xl">📷 Scan</button>
                 </div>
+                <div id="trf-combo-list" class="hidden absolute left-0 right-0 top-[68px] z-40 bg-white border border-teal-300 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                <select id="trf-product" class="hidden"></select>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -625,13 +623,14 @@
 
           <!-- Panel 1: Universal Susut / Rusak / Opname -->
           <div id="susut-panel-umum" class="p-3.5 space-y-2.5">
-            <div class="flex gap-1.5">
-              <input id="adj-search" type="search" placeholder="Cari / scan barang susut..." class="flex-1 min-w-0 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-[15px] focus:outline-none focus:ring-2 focus:ring-rose-500">
-              <button id="adj-scan-btn" type="button" title="Scan barcode barang" class="shrink-0 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-sm font-bold px-3 rounded-xl">📷 Scan</button>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="adj-thumb-btn" type="button" title="Klik untuk perbesar gambar" class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center text-2xl shrink-0 overflow-hidden cursor-zoom-in">📦</button>
-              <select id="adj-product" class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-[15px] font-bold"></select>
+            <div class="relative">
+              <div class="flex items-center gap-1.5">
+                <button id="adj-thumb-btn" type="button" title="Klik untuk perbesar gambar" class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center text-xl shrink-0 overflow-hidden cursor-zoom-in">📦</button>
+                <input id="adj-search" type="search" autocomplete="off" placeholder="Ketik nama / scan barcode..." class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-3 py-2 text-[15px] font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <button id="adj-scan-btn" type="button" title="Scan barcode barang" class="shrink-0 h-10 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-sm font-bold px-3 rounded-xl">📷 Scan</button>
+              </div>
+              <div id="adj-combo-list" class="hidden absolute left-0 right-0 top-[44px] z-40 bg-white border border-rose-300 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+              <select id="adj-product" class="hidden"></select>
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div>
@@ -5243,6 +5242,111 @@
       }, 'Scan barcode untuk mencari stok barang.');
     });
 
+    // === SATU KOLOM CARI / SCAN + PILIH LANGSUNG (COMBOBOX) ===
+    function renderComboDropdown(listEl, items, stockLoc, emptyText, pickAttr) {
+      if (!listEl) return;
+      if (!items || items.length === 0) {
+        listEl.innerHTML = `<div class="px-3 py-2.5 text-sm text-slate-400 text-center">${emptyText}</div>`;
+      } else {
+        listEl.innerHTML = items.map(p => {
+          const stk = p.stock[stockLoc];
+          const stkText = (stk !== null && stk !== undefined) ? `${stk} ${p.unit}` : '0';
+          return `<button type="button" ${pickAttr}="${p.id}" class="w-full text-left px-3 py-2 hover:bg-teal-50 active:bg-teal-100 flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="text-lg shrink-0">${p.emoji || '📦'}</span>
+              <span class="font-bold text-slate-900 text-sm truncate">${p.name}</span>
+            </span>
+            <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">${stkText}</span>
+          </button>`;
+        }).join('');
+      }
+      listEl.classList.remove('hidden');
+    }
+
+    function openTrfCombo() {
+      const fromLoc = document.getElementById('trf-from').value;
+      const q = (document.getElementById('trf-search')?.value || '').trim().toLowerCase();
+      const sel = document.getElementById('trf-product');
+      const curName = sel && sel.value ? (getProduct(sel.value)?.name || '').toLowerCase() : '';
+      const filterQ = (q && q !== curName) ? q : '';
+      let avail = state.products.filter(p => p.stock[fromLoc] !== null && p.stock[fromLoc] !== undefined);
+      if (filterQ) {
+        avail = avail.filter(p =>
+          p.name.toLowerCase().includes(filterQ) ||
+          String(p.barcode || '').toLowerCase().includes(filterQ) ||
+          (Array.isArray(p.conversions) && p.conversions.some(c => String(c.barcode || '').toLowerCase().includes(filterQ)))
+        );
+      }
+      renderComboDropdown(document.getElementById('trf-combo-list'), avail, fromLoc, 'Barang tidak ditemukan', 'data-pick-trf');
+    }
+
+    function openAdjCombo() {
+      const q = (document.getElementById('adj-search')?.value || '').trim().toLowerCase();
+      const sel = document.getElementById('adj-product');
+      const curName = sel && sel.value ? (getProduct(sel.value)?.name || '').toLowerCase() : '';
+      const filterQ = (q && q !== curName) ? q : '';
+      const list = getAvailableProducts().filter(p =>
+        !filterQ ||
+        p.name.toLowerCase().includes(filterQ) ||
+        String(p.barcode || '').toLowerCase().includes(filterQ) ||
+        (Array.isArray(p.conversions) && p.conversions.some(c => String(c.barcode || '').toLowerCase().includes(filterQ)))
+      );
+      renderComboDropdown(document.getElementById('adj-combo-list'), list, currentLocation, 'Barang tidak ditemukan', 'data-pick-adj');
+    }
+
+    const _trfS = document.getElementById('trf-search');
+    const _trfL = document.getElementById('trf-combo-list');
+    if (_trfS && _trfL) {
+      _trfS.addEventListener('focus', openTrfCombo);
+      _trfS.addEventListener('click', openTrfCombo);
+      _trfS.addEventListener('input', openTrfCombo);
+      _trfL.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-trf]');
+        if (!btn) return;
+        const p = getProduct(btn.dataset.pickTrf);
+        if (!p) return;
+        _trfS.value = p.name;
+        populateTransferSelect();
+        document.getElementById('trf-product').value = p.id;
+        updateTransferInfo(true);
+        syncTransferThumb();
+        _trfL.classList.add('hidden');
+      });
+    }
+
+    const _adjS = document.getElementById('adj-search');
+    const _adjL = document.getElementById('adj-combo-list');
+    if (_adjS && _adjL) {
+      _adjS.addEventListener('focus', openAdjCombo);
+      _adjS.addEventListener('click', openAdjCombo);
+      _adjS.addEventListener('input', openAdjCombo);
+      _adjL.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-adj]');
+        if (!btn) return;
+        const p = getProduct(btn.dataset.pickAdj);
+        if (!p) return;
+        _adjS.value = p.name;
+        populateAdjSelect();
+        document.getElementById('adj-product').value = p.id;
+        updateAdjPreview();
+        _adjL.classList.add('hidden');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (_trfL && !e.target.closest('#trf-combo-list') && !e.target.closest('#trf-search')) _trfL.classList.add('hidden');
+      if (_adjL && !e.target.closest('#adj-combo-list') && !e.target.closest('#adj-search')) _adjL.classList.add('hidden');
+    });
+
+    // Clear search input after adding to Transfer cart so user can immediately type/scan next item
+    const _origAddTrfBtn = document.getElementById('btn-add-trf-item');
+    if (_origAddTrfBtn) {
+      _origAddTrfBtn.addEventListener('click', () => {
+        if (_trfS && transferCart.length > 0) _trfS.value = '';
+        if (_trfL) _trfL.classList.add('hidden');
+      });
+    }
+
     // Wire search & camera/hardware scan inside Transfer Stok Antar Kamar
     function applyTransferScanCode(code) {
       const fromLoc = document.getElementById('trf-from').value;
@@ -5259,7 +5363,7 @@
           uSel.value = hit.unit;
           updateTransferInfo(false);
         }
-        showToast(`Dipilih: ${hit.product.name} (${hit.unit})`);
+        if (_trfL) _trfL.classList.add('hidden'); syncTransferThumb(); showToast(`Dipilih: ${hit.product.name} (${hit.unit})`);
       } else {
         if (s) {
           s.value = code;
@@ -5314,7 +5418,7 @@
         const s = document.getElementById('adj-search');
         s.value = code;
         s.dispatchEvent(new Event('input'));
-        showToast(`Barang dipilih dari barcode: ${code}`);
+        if (_adjL) _adjL.classList.add('hidden'); const _ap = getProduct(document.getElementById('adj-product')?.value); if (_ap) s.value = _ap.name; showToast(`Barang dipilih: ${_ap ? _ap.name : code}`);
       }, 'Scan barcode barang yang susut / opname.');
     });
 
