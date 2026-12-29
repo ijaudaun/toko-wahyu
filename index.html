@@ -492,9 +492,9 @@
         <div class="flex items-center gap-2">
           <div class="relative flex-1">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-            <input id="search-input" type="text" placeholder="Cari barang atau rasa..." class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-600 shadow-sm">
+            <input id="search-input" type="search" placeholder="Cari nama / scan barcode..." class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-600 shadow-sm">
           </div>
-          <button id="btn-scan-barcode" type="button" title="Simulasi Scan Barcode" class="h-[42px] px-3 rounded-xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-emerald-950 font-bold flex items-center gap-1 shadow-sm shrink-0 transition">
+          <button id="btn-scan-barcode" type="button" title="Scan barcode kamera HP" class="h-[42px] px-3 rounded-xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-emerald-950 font-bold flex items-center gap-1 shadow-sm shrink-0 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7V5a1 1 0 011-1h2m10 0h2a1 1 0 011 1v2m0 10v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 12h10"/></svg>
           </button>
           <button id="btn-view-toggle" type="button" title="Ubah Tampilan List/Grid" class="h-[42px] px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 flex items-center justify-center shadow-sm shrink-0">
@@ -570,7 +570,12 @@
             </div>
             <div class="space-y-2">
               <div>
-                <label for="trf-product" class="block text-sm font-semibold text-slate-700 mb-1">Pilih Barang</label>
+                <label for="trf-search" class="block text-sm font-semibold text-slate-700 mb-1">Cari / Scan Barang</label>
+                <div class="flex gap-1.5 mb-2">
+                  <input id="trf-search" type="search" placeholder="Ketik nama / scan barcode..." class="flex-1 min-w-0 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-[15px] focus:outline-none focus:ring-2 focus:ring-teal-600">
+                  <button id="trf-scan-btn" type="button" title="Scan barcode barang transfer" class="shrink-0 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-sm font-bold px-3 rounded-xl">📷 Scan</button>
+                </div>
+                <label for="trf-product" class="block text-xs font-semibold text-slate-500 mb-1">Pilih Barang</label>
                 <div class="flex items-center gap-2">
                   <button id="trf-thumb-btn" type="button" title="Klik untuk perbesar gambar" class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center text-xl shrink-0 overflow-hidden cursor-zoom-in">📦</button>
                   <select id="trf-product" class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-[15px] font-bold"></select>
@@ -749,6 +754,9 @@
             </div>
             <span id="sup-debt-pill" class="text-sm font-extrabold bg-rose-200 text-rose-950 px-2.5 py-0.5 rounded-full shrink-0">Rp 0</span>
           </div>
+          <div class="px-3.5 pt-2.5">
+            <input id="sup-debt-search" type="search" placeholder="Cari supplier / nama barang..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+          </div>
           <div id="sup-debt-list" class="p-3.5 divide-y divide-slate-100 text-sm"></div>
         </div>
 
@@ -792,6 +800,9 @@
               <p class="text-sm text-teal-800">Surat jalan antar kamar (Omzet Rp 0).</p>
             </div>
             <span id="log-trf-pill" class="text-[15px] font-extrabold bg-teal-200 text-teal-950 px-2.5 py-0.5 rounded-full shrink-0">0</span>
+          </div>
+          <div class="px-3.5 pt-2.5">
+            <input id="trf-log-search" type="search" placeholder="Cari TRF- / cabang / barang / sopir..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
           </div>
           <div id="trf-log-list" class="divide-y divide-slate-100 px-3.5 text-[15px]"></div>
         </div>
@@ -1648,6 +1659,10 @@
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-bold text-slate-600">Pilih Barang &amp; Jumlah Cetak</span>
             <button id="lbl-clear-dirty" type="button" class="text-xs font-bold text-amber-700 hover:underline">Tandai Semua Selesai</button>
+          </div>
+          <div class="flex gap-1.5 mb-2">
+            <input id="lbl-search" type="search" placeholder="Cari nama / barcode label..." class="flex-1 min-w-0 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <button id="lbl-scan-btn" type="button" title="Scan barcode untuk cetak label" class="shrink-0 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-bold px-2.5 rounded-xl">📷 Scan</button>
           </div>
           <div id="lbl-product-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
         </div>
@@ -3554,17 +3569,46 @@
       }).join('');
     }
 
+    function findProductByTransferBarcode(code, fromLoc) {
+      const q = String(code || '').trim().toLowerCase();
+      if (!q) return null;
+      const avail = state.products.filter(p => p.stock[fromLoc] !== null && p.stock[fromLoc] !== undefined);
+      for (const p of avail) {
+        if (String(p.barcode || '').toLowerCase() === q) return { product: p, unit: p.unit };
+        if (Array.isArray(p.conversions)) {
+          for (const c of p.conversions) {
+            if (c.barcode && String(c.barcode).toLowerCase() === q) return { product: p, unit: c.unit };
+          }
+        }
+      }
+      return null;
+    }
+
     function populateTransferSelect() {
       const sel = document.getElementById('trf-product');
       const fromLoc = document.getElementById('trf-from').value;
+      const qInput = document.getElementById('trf-search');
+      const q = qInput ? qInput.value.trim().toLowerCase() : '';
       if (!sel) return;
       const prevVal = sel.value;
-      const avail = state.products.filter(p => p.stock[fromLoc] !== null && p.stock[fromLoc] !== undefined);
-      sel.innerHTML = avail.map(p =>
-        `<option value="${p.id}">${p.emoji} ${p.name} (stok ${p.stock[fromLoc]} ${p.unit})</option>`
-      ).join('');
-      if (avail.some(p => p.id === prevVal)) sel.value = prevVal;
-      updateTransferInfo();
+      let avail = state.products.filter(p => p.stock[fromLoc] !== null && p.stock[fromLoc] !== undefined);
+      if (q) {
+        avail = avail.filter(p => {
+          if (p.name.toLowerCase().includes(q)) return true;
+          if (String(p.barcode || '').toLowerCase().includes(q)) return true;
+          if (Array.isArray(p.conversions) && p.conversions.some(c => String(c.barcode || '').toLowerCase().includes(q))) return true;
+          return false;
+        });
+      }
+      if (avail.length === 0) {
+        sel.innerHTML = `<option value="">-- Barang tidak ditemukan --</option>`;
+      } else {
+        sel.innerHTML = avail.map(p =>
+          `<option value="${p.id}">${p.emoji} ${p.name} (stok ${p.stock[fromLoc]} ${p.unit})</option>`
+        ).join('');
+        if (avail.some(p => p.id === prevVal)) sel.value = prevVal;
+      }
+      updateTransferInfo(true);
     }
 
     function updateTransferInfo(refreshUnits) {
@@ -3649,11 +3693,22 @@
     }
 
     function renderTransferLogs() {
-      const logs = state.transferLogs || [];
+      const allLogs = state.transferLogs || [];
       const pill = document.getElementById('log-trf-pill');
       const list = document.getElementById('trf-log-list');
-      if (pill) pill.textContent = logs.length;
+      if (pill) pill.textContent = allLogs.length;
       if (!list) return;
+      const tlQ = (document.getElementById('trf-log-search')?.value || '').trim().toLowerCase();
+      const logs = tlQ ? allLogs.filter(t => {
+        const items = getTransferItems(t);
+        const matchItem = items.some(it => String(it.productName || '').toLowerCase().includes(tlQ));
+        return String(t.code || '').toLowerCase().includes(tlQ) ||
+               String(t.note || '').toLowerCase().includes(tlQ) ||
+               String(t.receiveNote || '').toLowerCase().includes(tlQ) ||
+               String(LOCATIONS[t.from]?.name || '').toLowerCase().includes(tlQ) ||
+               String(LOCATIONS[t.to]?.name || '').toLowerCase().includes(tlQ) ||
+               matchItem;
+      }) : allLogs;
       if (logs.length === 0) {
         list.innerHTML = '<div class="py-5 text-center text-slate-400">Belum ada surat jalan transfer stok.</div>';
         return;
@@ -4380,6 +4435,32 @@
       const unit = document.getElementById('np-unit').value;
       const group = document.getElementById('np-group').value || null;
       const barcode = document.getElementById('np-barcode').value.trim();
+      // Cegah dobel barcode (barcode utama & barcode Multi-Satuan)
+      const normCodes = [];
+      if (barcode) normCodes.push({ code: barcode.toLowerCase(), label: 'utama' });
+      (npConversions || []).forEach(c => {
+        const cb = String(c.barcode || '').trim();
+        if (cb) normCodes.push({ code: cb.toLowerCase(), label: c.unit || 'kemasan' });
+      });
+      const seenLocal = new Set();
+      for (const nc of normCodes) {
+        if (seenLocal.has(nc.code)) {
+          showToast(`Barcode "${nc.code}" dobel di barang ini sendiri!`);
+          return;
+        }
+        seenLocal.add(nc.code);
+        for (const other of state.products) {
+          if (editingFullProductId && other.id === editingFullProductId) continue;
+          if (String(other.barcode || '').trim().toLowerCase() === nc.code) {
+            showToast(`Barcode "${nc.code}" sudah dipakai barang "${other.name}"!`);
+            return;
+          }
+          if (Array.isArray(other.conversions) && other.conversions.some(oc => String(oc.barcode || '').trim().toLowerCase() === nc.code)) {
+            showToast(`Barcode "${nc.code}" sudah dipakai kemasan "${other.name}"!`);
+            return;
+          }
+        }
+      }
       const packNote = document.getElementById('np-packnote').value.trim();
       const costPrice = Math.max(0, Number(document.getElementById('np-cost').value) || 0);
       const retailPrice = Math.max(0, Number(document.getElementById('np-retail').value) || 0);
@@ -5162,6 +5243,71 @@
       }, 'Scan barcode untuk mencari stok barang.');
     });
 
+    // Wire search & camera/hardware scan inside Transfer Stok Antar Kamar
+    function applyTransferScanCode(code) {
+      const fromLoc = document.getElementById('trf-from').value;
+      const s = document.getElementById('trf-search');
+      const hit = findProductByTransferBarcode(code, fromLoc);
+      if (hit) {
+        if (s) s.value = hit.product.name;
+        populateTransferSelect();
+        const pSel = document.getElementById('trf-product');
+        pSel.value = hit.product.id;
+        updateTransferInfo(true);
+        const uSel = document.getElementById('trf-unit-select');
+        if (uSel && Array.from(uSel.options).some(o => o.value === hit.unit)) {
+          uSel.value = hit.unit;
+          updateTransferInfo(false);
+        }
+        showToast(`Dipilih: ${hit.product.name} (${hit.unit})`);
+      } else {
+        if (s) {
+          s.value = code;
+          populateTransferSelect();
+        }
+        showToast(`Mencari transfer: ${code}`);
+      }
+    }
+    const trfSearchEl = document.getElementById('trf-search');
+    if (trfSearchEl) {
+      trfSearchEl.addEventListener('input', () => populateTransferSelect());
+      trfSearchEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const val = trfSearchEl.value.trim();
+          if (val) applyTransferScanCode(val);
+        }
+      });
+    }
+    const trfScanBtn = document.getElementById('trf-scan-btn');
+    if (trfScanBtn) {
+      trfScanBtn.addEventListener('click', () => {
+        openCameraScanModal((code) => {
+          applyTransferScanCode(code);
+        }, 'Scan barcode barang untuk transfer stok.');
+      });
+    }
+
+    // Wire search & camera scan inside Modal Cetak Label
+    const lblSearchEl = document.getElementById('lbl-search');
+    if (lblSearchEl) lblSearchEl.addEventListener('input', () => renderLabelModal());
+    const lblScanBtn = document.getElementById('lbl-scan-btn');
+    if (lblScanBtn) {
+      lblScanBtn.addEventListener('click', () => {
+        openCameraScanModal((code) => {
+          const s = document.getElementById('lbl-search');
+          if (s) s.value = code;
+          renderLabelModal();
+          showToast(`Mencari label: ${code}`);
+        }, 'Scan barcode barang untuk cetak label.');
+      });
+    }
+
+    const supDebtSearchEl = document.getElementById('sup-debt-search');
+    if (supDebtSearchEl) supDebtSearchEl.addEventListener('input', () => renderSupplierDebts());
+    const trfLogSearchEl = document.getElementById('trf-log-search');
+    if (trfLogSearchEl) trfLogSearchEl.addEventListener('input', () => renderTransferLogs());
+
     // Wire camera scan inside Susut / Opname
     document.getElementById('adj-scan-btn').addEventListener('click', () => {
       openCameraScanModal((code) => {
@@ -5284,7 +5430,15 @@
     function renderLabelModal() {
       const opts = getLabelOpts();
       const avail = getAvailableProducts();
-      const shown = opts.onlyDirty ? avail.filter(p => p.labelDirty) : avail;
+      const lblQ = (document.getElementById('lbl-search')?.value || '').trim().toLowerCase();
+      let shown = opts.onlyDirty ? avail.filter(p => p.labelDirty) : avail;
+      if (lblQ) {
+        shown = shown.filter(p =>
+          p.name.toLowerCase().includes(lblQ) ||
+          String(p.barcode || '').toLowerCase().includes(lblQ) ||
+          (Array.isArray(p.conversions) && p.conversions.some(c => String(c.barcode || '').toLowerCase().includes(lblQ)))
+        );
+      }
       const sample = shown[0] || avail[0];
       const prevBox = document.getElementById('lbl-preview-box');
       if (prevBox) prevBox.innerHTML = sample ? buildSingleLabelHtml(sample, opts) : '<span class="text-xs text-slate-500">Tidak ada barang.</span>';
@@ -5484,9 +5638,15 @@
       const pill = document.getElementById('sup-debt-pill');
       const list = document.getElementById('sup-debt-list');
       if (!pill || !list) return;
-      const debts = (state.stockInLogs || []).filter(l => l.payStatus === 'UTANG' && (l.totalRp || 0) > (l.paidRp || 0));
-      const totalDebt = debts.reduce((s, d) => s + ((d.totalRp || 0) - (d.paidRp || 0)), 0);
+      const allDebts = (state.stockInLogs || []).filter(l => l.payStatus === 'UTANG' && (l.totalRp || 0) > (l.paidRp || 0));
+      const totalDebt = allDebts.reduce((s, d) => s + ((d.totalRp || 0) - (d.paidRp || 0)), 0);
       pill.textContent = formatRp(totalDebt);
+      const sdQ = (document.getElementById('sup-debt-search')?.value || '').trim().toLowerCase();
+      const debts = sdQ ? allDebts.filter(d =>
+        String(d.supplier || '').toLowerCase().includes(sdQ) ||
+        String(d.name || '').toLowerCase().includes(sdQ) ||
+        String(d.dueDate || '').toLowerCase().includes(sdQ)
+      ) : allDebts;
       if (debts.length === 0) {
         list.innerHTML = '<div class="py-3 text-center text-slate-400">Tidak ada utang supplier yang belum lunas.</div>';
         return;
