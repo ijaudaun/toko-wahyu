@@ -259,6 +259,13 @@
   }
 
   /* === ROLE-BASED VISIBILITY (Owner / Kasir / Gudang) === */
+  body[data-role="admin"] .owner-secret,
+  body[data-role="admin"] #btn-reset-demo,
+  body[data-role="admin"] #np-delete {
+    display: none !important;
+  }
+  body[data-role="kasir"] .owner-secret,
+  body[data-role="gudang"] .owner-secret,
   body[data-role="kasir"] .owner-only,
   body[data-role="kasir"] .warehouse-only,
   body[data-role="kasir"] .cost-price-tag,
@@ -381,7 +388,7 @@
               <p id="home-tx-count" class="text-base font-bold">0</p>
             </div>
             <div>
-              <p class="text-[13px] text-emerald-200">Barang Kamar Ini</p>
+              <p class="text-[13px] text-emerald-200">Barang di Cabang Ini</p>
               <p id="home-sku-count" class="text-base font-bold">12</p>
             </div>
             <div>
@@ -395,7 +402,7 @@
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
           <h2 class="text-[15px] font-bold text-slate-500 uppercase tracking-wide mb-2.5">Akses Cepat</h2>
           <div class="grid grid-cols-4 gap-2">
-            <button type="button" data-goto="kasir" class="quick-btn flex flex-col items-center gap-1.5 p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 transition">
+            <button type="button" data-goto="kasir" class="cashier-only quick-btn flex flex-col items-center gap-1.5 p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 transition">
               <span class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9M9 22h6"/></svg>
               </span>
@@ -413,7 +420,7 @@
               </span>
               <span class="text-[13px] leading-tight font-semibold text-slate-800">Scan</span>
             </button>
-            <button type="button" data-goto="log" class="quick-btn flex flex-col items-center gap-1.5 p-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 transition">
+            <button type="button" data-goto="log" class="owner-only quick-btn flex flex-col items-center gap-1.5 p-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 transition">
               <span class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shadow-sm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
               </span>
@@ -422,10 +429,10 @@
           </div>
         </div>
 
-        <!-- Performa Semua Kamar (Sistem Kamar) -->
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+        <!-- Performa Semua Cabang -->
+        <div class="owner-only bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
-            <h2 class="text-[15px] font-bold text-slate-500 uppercase tracking-wide">Laporan per Kamar</h2>
+            <h2 class="text-[15px] font-bold text-slate-500 uppercase tracking-wide">Laporan per Cabang</h2>
             <span id="home-all-omzet" class="text-[15px] font-extrabold text-emerald-700">Total: Rp 0</span>
           </div>
           <div id="home-rooms-list" class="space-y-2">
@@ -434,7 +441,7 @@
         </div>
 
         <!-- Posisi Uang Masuk (Metode Bayar) -->
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+        <div class="cashier-only bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
           <h2 class="text-[15px] font-bold text-slate-500 uppercase tracking-wide">Uang Masuk per Metode</h2>
           <div id="home-payment-breakdown" class="grid grid-cols-2 gap-2">
             <!-- Rendered by JS -->
@@ -540,11 +547,11 @@
           <span id="stok-location-badge" class="text-sm font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full shrink-0">Pusat</span>
         </div>
 
-        <!-- Transfer Stok Antar Kamar (Pusat -> Cabang, Omzet Rp 0) -->
+        <!-- Transfer Stok Antar Cabang (Pusat -> Cabang, Omzet Rp 0) -->
         <div class="warehouse-only bg-white rounded-2xl border border-teal-300 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-teal-50 border-b border-teal-200 flex items-center justify-between gap-2">
             <div>
-              <h2 class="font-bold text-base text-teal-950">Transfer Stok Antar Kamar</h2>
+              <h2 class="font-bold text-base text-teal-950">Transfer Stok Antar Cabang</h2>
               <p class="text-sm text-teal-800">Pindah barang internal — <strong>Omzet Rp 0</strong> (anti pajak dobel).</p>
             </div>
             <span class="text-[13px] font-extrabold bg-teal-200 text-teal-950 px-2.5 py-0.5 rounded-full shrink-0">Omzet Rp 0</span>
@@ -729,7 +736,7 @@
       <!-- TAB 4: LOG OWNER & RIWAYAT -->
       <section id="tab-log" class="hidden space-y-3">
         <!-- OWNER ONLY: LABA RUGI RINGKAS (HPP FIFO) -->
-        <div class="owner-only bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
+        <div class="owner-only owner-secret bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-emerald-900 text-white flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="font-bold text-base">Laba Rugi Ringkas (HPP FIFO)</h2>
@@ -760,7 +767,7 @@
         </div>
 
         <!-- OWNER ONLY: KARYAWAN, KASBON & GAJI RINGKAS -->
-        <div class="owner-only bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
+        <div class="owner-only owner-secret bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-indigo-50 border-b border-indigo-200 flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-indigo-950">Karyawan, Kasbon &amp; Gaji</h2>
@@ -775,7 +782,7 @@
           </div>
         </div>
         <!-- Backup Data Lokal (ala Juragan Kasir) -->
-        <div class="owner-only bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+        <div class="owner-only owner-secret bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 class="font-bold text-base text-slate-900">Backup Data Lokal</h2>
             <p class="text-sm text-slate-500">Simpan cadangan stok, transaksi, utang &amp; log ke HP/PC.</p>
@@ -791,12 +798,12 @@
           </div>
         </div>
 
-        <!-- Riwayat Transfer Stok Antar Kamar -->
-        <div class="bg-white rounded-2xl border border-teal-200 shadow-sm overflow-hidden">
+        <!-- Riwayat Transfer Stok Antar Cabang -->
+        <div class="warehouse-only bg-white rounded-2xl border border-teal-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-teal-50 border-b border-teal-200 flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-teal-950">Riwayat Transfer Stok</h2>
-              <p class="text-sm text-teal-800">Surat jalan antar kamar (Omzet Rp 0).</p>
+              <p class="text-sm text-teal-800">Surat jalan antar cabang (Omzet Rp 0).</p>
             </div>
             <span id="log-trf-pill" class="text-[15px] font-extrabold bg-teal-200 text-teal-950 px-2.5 py-0.5 rounded-full shrink-0">0</span>
           </div>
@@ -807,7 +814,7 @@
         </div>
 
         <!-- Daftar Piutang / Tempo -->
-        <div class="bg-white rounded-2xl border border-amber-300 shadow-sm overflow-hidden">
+        <div class="cashier-only bg-white rounded-2xl border border-amber-300 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-amber-950">Daftar Piutang / Tempo</h2>
@@ -819,7 +826,7 @@
         </div>
 
         <!-- Riwayat Shift Kasir -->
-        <div class="bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
+        <div class="cashier-only bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-sky-50 border-b border-sky-200 flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-sky-950">Riwayat Shift Kasir</h2>
@@ -855,7 +862,7 @@
         </div>
 
         <!-- Transaction History -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="cashier-only bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <h2 class="font-bold text-base text-slate-800">Riwayat Transaksi</h2>
             <span id="log-tx-pill" class="text-[15px] font-bold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">0</span>
@@ -1349,7 +1356,7 @@
       <div class="flex items-start justify-between gap-2">
         <div>
           <h3 class="font-bold text-base text-slate-900">Ganti Peran / Akses (PIN)</h3>
-          <p class="text-sm text-slate-500 mt-0.5">Demo batasan layar untuk Owner, Kasir &amp; Gudang.</p>
+          <p class="text-sm text-slate-500 mt-0.5">Demo batasan layar untuk Owner, Admin Pusat, Kasir &amp; Gudang.</p>
         </div>
         <button id="role-close" type="button" class="text-slate-400 hover:text-slate-700 text-[22px] leading-none">&times;</button>
       </div>
@@ -1360,6 +1367,13 @@
             <span class="text-xs bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full">PIN: 1234</span>
           </div>
           <p class="text-sm text-emerald-800">Akses penuh: omzet, modal, edit harga, log audit, backup &amp; reset.</p>
+        </button>
+        <button type="button" data-select-role="admin" class="role-opt w-full text-left p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 space-y-0.5 transition">
+          <div class="flex items-center justify-between font-bold text-[15px] text-slate-900">
+            <span>🏢 Admin Pusat</span>
+            <span class="text-xs bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded-full">PIN: 2222</span>
+          </div>
+          <p class="text-sm text-slate-600">Kontrol operasional distribusi: barang, harga, transfer, utang supplier &amp; riwayat. Laba bersih, gaji &amp; backup dikunci.</p>
         </button>
         <button type="button" data-select-role="kasir" class="role-opt w-full text-left p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 space-y-0.5 transition">
           <div class="flex items-center justify-between font-bold text-[15px] text-slate-900">
@@ -2652,7 +2666,7 @@
     function simulateBarcodeScan() {
       const avail = getAvailableProducts().filter(p => p.stock[currentLocation] > 0);
       if (avail.length === 0) {
-        showToast('Semua stok di kamar ini habis');
+        showToast('Semua stok di cabang ini habis');
         return;
       }
       const picked = avail[Math.floor(Math.random() * avail.length)];
@@ -4133,6 +4147,7 @@
     const ROLE_KEY = 'toko_wahyu_role_demo';
     const ROLE_META = {
       owner: { label: 'Owner', icon: '👑', pin: '1234', desc: 'Akses penuh aktif.' },
+      admin: { label: 'Admin Pusat', icon: '🏢', pin: '2222', desc: 'Mode Admin Pusat — operasional distribusi penuh, laba bersih/gaji/backup tetap dikunci.' },
       kasir: { label: 'Kasir', icon: '🛒', pin: '0000', desc: 'Mode Kasir — modal, edit harga & log audit disembunyikan.' },
       gudang: { label: 'Gudang', icon: '📦', pin: '1111', desc: 'Mode Gudang — omzet & kasir dikunci.' }
     };
@@ -5347,7 +5362,7 @@
       });
     }
 
-    // Wire search & camera/hardware scan inside Transfer Stok Antar Kamar
+    // Wire search & camera/hardware scan inside Transfer Stok Antar Cabang
     function applyTransferScanCode(code) {
       const fromLoc = document.getElementById('trf-from').value;
       const s = document.getElementById('trf-search');
