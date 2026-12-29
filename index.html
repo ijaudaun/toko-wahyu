@@ -588,6 +588,16 @@
               </div>
             </div>
             <div id="trf-info" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700"></div>
+            <button id="btn-add-trf-item" type="button" class="w-full py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-400 text-teal-900 font-bold text-[14px] transition">
+              + Tambah ke Daftar Kirim
+            </button>
+            <div id="trf-cart-box" class="hidden bg-teal-50/70 border border-teal-300 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-teal-950 uppercase tracking-wide">Daftar Barang Dikirim</span>
+                <span id="trf-cart-count" class="text-xs font-bold bg-teal-200 text-teal-950 px-2 py-0.5 rounded-full">0 barang</span>
+              </div>
+              <div id="trf-cart-list" class="divide-y divide-teal-200/80 text-sm"></div>
+            </div>
             <input id="trf-note" type="text" placeholder="Catatan sopir / armada / penerima (opsional)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-[15px]">
             <button id="btn-submit-transfer" type="button" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-bold text-[15px] shadow-sm transition">
               Kirim Transfer Stok (Surat Jalan)
@@ -1293,7 +1303,8 @@
         <button id="rcv-close" type="button" class="text-slate-400 hover:text-slate-700 text-[22px] leading-none">&times;</button>
       </div>
       <div id="rcv-detail" class="bg-teal-50 border border-teal-200 rounded-xl p-2.5 text-sm text-teal-900"></div>
-      <div>
+      <div id="rcv-items-list" class="max-h-56 overflow-y-auto space-y-2 pr-0.5"></div>
+      <div id="rcv-single-wrap" class="hidden">
         <label for="rcv-qty-input" class="block text-[15px] font-semibold text-slate-700 mb-1">Jumlah Diterima Sebenarnya</label>
         <input id="rcv-qty-input" type="number" step="0.5" min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-bold">
       </div>
@@ -3490,7 +3501,59 @@
     };
     renderEnhancements();
 
-    // === TRANSFER STOK ANTAR KAMAR (OMZET RP 0) & BACKUP ===
+    // === TRANSFER STOK ANTAR KAMAR (MULTI-ITEM, OMZET RP 0) & BACKUP ===
+    let transferCart = [];
+
+    function getTransferItems(t) {
+      if (Array.isArray(t.items) && t.items.length > 0) return t.items;
+      if (t.productId) {
+        return [{
+          productId: t.productId,
+          productName: t.productName,
+          unit: t.unit,
+          qty: t.qty,
+          rawQty: t.qty,
+          rawUnit: t.unit,
+          receivedQty: t.receivedQty
+        }];
+      }
+      return [];
+    }
+
+    function getQueuedQtyForProduct(pId) {
+      return transferCart
+        .filter(it => it.productId === pId)
+        .reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+    }
+
+    function renderTransferCart() {
+      const box = document.getElementById('trf-cart-box');
+      const list = document.getElementById('trf-cart-list');
+      const cnt = document.getElementById('trf-cart-count');
+      const submitBtn = document.getElementById('btn-submit-transfer');
+      if (!box || !list || !cnt) return;
+      if (transferCart.length === 0) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        cnt.textContent = '0 barang';
+        if (submitBtn) submitBtn.textContent = 'Kirim Transfer Stok (Surat Jalan)';
+        return;
+      }
+      box.classList.remove('hidden');
+      cnt.textContent = `${transferCart.length} barang`;
+      if (submitBtn) submitBtn.textContent = `Kirim ${transferCart.length} Barang (Surat Jalan)`;
+      list.innerHTML = transferCart.map((it, idx) => {
+        const convText = it.rawUnit !== it.unit ? ` (${it.rawQty} ${it.rawUnit} = ${it.qty} ${it.unit})` : ` (${it.qty} ${it.unit})`;
+        return `<div class="py-1.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">${it.productName}</div>
+            <div class="text-xs text-teal-800">${it.qty} ${it.unit}${it.rawUnit !== it.unit ? ` • dari ${it.rawQty} ${it.rawUnit}` : ''}</div>
+          </div>
+          <button type="button" data-rm-trf-idx="${idx}" title="Hapus dari daftar" class="shrink-0 w-7 h-7 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-base leading-none">&times;</button>
+        </div>`;
+      }).join('');
+    }
+
     function populateTransferSelect() {
       const sel = document.getElementById('trf-product');
       const fromLoc = document.getElementById('trf-from').value;
@@ -3528,19 +3591,61 @@
       }
       if (!p) { info.textContent = '-'; return; }
       const srcStock = p.stock[fromLoc] || 0;
+      const alreadyQueued = getQueuedQtyForProduct(p.id);
+      const remainAvail = Number((srcStock - alreadyQueued).toFixed(2));
       const dstStock = p.stock[toLoc];
-      if (qty > srcStock) {
+      if (qty > remainAvail) {
         info.className = 'bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-sm font-bold text-rose-800';
-        info.textContent = `Stok di ${LOCATIONS[fromLoc].name} kurang! Tersedia ${srcStock} ${p.unit}, diminta ${qty} ${p.unit}${convTag}.`;
+        info.textContent = `Stok di ${LOCATIONS[fromLoc].name} kurang! Sisa tersedia ${remainAvail} ${p.unit}${alreadyQueued > 0 ? ` (${alreadyQueued} sudah di daftar)` : ''}, diminta ${qty} ${p.unit}${convTag}.`;
         return;
       }
       if (dstStock === null || dstStock === undefined) {
         info.className = 'bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-sm text-amber-900';
-        info.innerHTML = `Kirim <strong>${qty} ${p.unit}</strong>${convTag}. Stok asal: <strong>${srcStock} → ${Math.max(0, srcStock - qty)} ${p.unit}</strong>. Otomatis aktif di ${LOCATIONS[toLoc].name}.`;
+        info.innerHTML = `Kirim <strong>${qty} ${p.unit}</strong>${convTag}. Sisa stok asal: <strong>${remainAvail} → ${Math.max(0, Number((remainAvail - qty).toFixed(2)))} ${p.unit}</strong>. Otomatis aktif di ${LOCATIONS[toLoc].name}.`;
         return;
       }
       info.className = 'bg-teal-50 border border-teal-200 rounded-xl px-3 py-2 text-sm text-teal-900';
-      info.innerHTML = `Kirim <strong>${qty} ${p.unit}</strong>${convTag} • Stok ${LOCATIONS[fromLoc].short}: <strong>${srcStock} → ${srcStock - qty} ${p.unit}</strong> • Menunggu <strong>Terima Barang</strong>.`;
+      info.innerHTML = `Kirim <strong>${qty} ${p.unit}</strong>${convTag} • Stok ${LOCATIONS[fromLoc].short}: <strong>${remainAvail} → ${Number((remainAvail - qty).toFixed(2))} ${p.unit}</strong>${alreadyQueued > 0 ? ` (${alreadyQueued} sudah di daftar)` : ''}.`;
+    }
+
+    function addCurrentItemToTransferCart() {
+      const fromLoc = document.getElementById('trf-from').value;
+      const toLoc = document.getElementById('trf-to').value;
+      const pId = document.getElementById('trf-product').value;
+      const qtyRaw = Number(document.getElementById('trf-qty').value) || 0;
+      const p = getProduct(pId);
+      const unitSel = document.getElementById('trf-unit-select');
+      const unitName = (unitSel && unitSel.value) || (p ? p.unit : '');
+      const factor = p ? getUnitFactor(p, unitName) : 1;
+      const qty = Number((qtyRaw * factor).toFixed(2));
+      if (fromLoc === toLoc) { showToast('Lokasi asal dan tujuan tidak boleh sama.'); return false; }
+      if (!p || qty <= 0) { showToast('Pilih barang dan jumlah transfer dulu, bos.'); return false; }
+      const srcStock = p.stock[fromLoc] || 0;
+      const alreadyQueued = getQueuedQtyForProduct(p.id);
+      if (alreadyQueued + qty > srcStock) {
+        showToast(`Stok ${p.name} di ${LOCATIONS[fromLoc].short} tidak cukup (sisa ${Number((srcStock - alreadyQueued).toFixed(2))} ${p.unit})!`);
+        return false;
+      }
+      const existing = transferCart.find(it => it.productId === p.id && it.rawUnit === unitName);
+      if (existing) {
+        existing.rawQty = Number((existing.rawQty + qtyRaw).toFixed(2));
+        existing.qty = Number((existing.qty + qty).toFixed(2));
+      } else {
+        transferCart.push({
+          productId: p.id,
+          productName: p.name,
+          unit: p.unit,
+          qty,
+          rawQty: qtyRaw,
+          rawUnit: unitName,
+          receivedQty: null
+        });
+      }
+      document.getElementById('trf-qty').value = '1';
+      renderTransferCart();
+      updateTransferInfo(false);
+      showToast(`${p.name} ditambahkan ke daftar kirim!`);
+      return true;
     }
 
     function renderTransferLogs() {
@@ -3554,20 +3659,24 @@
         return;
       }
       list.innerHTML = logs.map(t => {
+        const items = getTransferItems(t);
         const isTransit = t.status === 'IN_TRANSIT';
-        const hasDiff = t.status === 'RECEIVED' && t.receivedQty !== null && t.receivedQty !== t.qty;
+        const hasDiff = t.status === 'RECEIVED' && items.some(it => it.receivedQty !== null && it.receivedQty !== undefined && Number(it.receivedQty) !== Number(it.qty));
         const badge = isTransit
           ? `<span class="text-[13px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">Dalam Perjalanan</span>`
           : (hasDiff
-              ? `<span class="text-[13px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded">Selisih (${t.receivedQty}/${t.qty})</span>`
+              ? `<span class="text-[13px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded">Ada Selisih</span>`
               : `<span class="text-[13px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">Diterima ✓</span>`);
+        const summary = items.length > 1
+          ? `${items.length} barang: ` + items.map(it => `${it.productName} (${it.qty} ${it.unit})`).join(', ')
+          : (items[0] ? `${items[0].productName} (${items[0].qty} ${items[0].unit})` : '-');
         return `<div class="py-2.5 flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-bold text-slate-900">${t.code}</span>
               ${badge}
             </div>
-            <div class="text-sm font-semibold text-slate-800 mt-0.5">${t.productName} (${t.qty} ${t.unit})</div>
+            <div class="text-sm font-semibold text-slate-800 mt-0.5">${summary}</div>
             <div class="text-sm text-teal-800">${LOCATIONS[t.from].name} → ${LOCATIONS[t.to].name}</div>
             <div class="text-[13px] text-slate-400">${t.time}${t.note ? ` • "${t.note}"` : ''}${t.receiveNote ? ` • Terima: "${t.receiveNote}"` : ''}</div>
           </div>
@@ -3579,47 +3688,94 @@
       }).join('');
     }
 
-    document.getElementById('trf-from').addEventListener('change', populateTransferSelect);
+    document.getElementById('trf-from').addEventListener('change', () => {
+      if (transferCart.length > 0) {
+        transferCart = [];
+        renderTransferCart();
+        showToast('Daftar kirim dikosongkan karena lokasi asal berubah.');
+      }
+      populateTransferSelect();
+    });
     document.getElementById('trf-to').addEventListener('change', () => updateTransferInfo(false));
     document.getElementById('trf-product').addEventListener('change', () => updateTransferInfo(true));
     document.getElementById('trf-unit-select').addEventListener('change', () => updateTransferInfo(false));
     document.getElementById('trf-qty').addEventListener('input', () => updateTransferInfo(false));
+    document.getElementById('btn-add-trf-item').addEventListener('click', addCurrentItemToTransferCart);
+
+    document.getElementById('trf-cart-list').addEventListener('click', (e) => {
+      const rmBtn = e.target.closest('[data-rm-trf-idx]');
+      if (!rmBtn) return;
+      const idx = Number(rmBtn.dataset.rmTrfIdx);
+      if (!Number.isNaN(idx)) {
+        transferCart.splice(idx, 1);
+        renderTransferCart();
+        updateTransferInfo(false);
+      }
+    });
 
     document.getElementById('btn-submit-transfer').addEventListener('click', () => {
       const fromLoc = document.getElementById('trf-from').value;
       const toLoc = document.getElementById('trf-to').value;
-      const pId = document.getElementById('trf-product').value;
-      const qtyRaw = Number(document.getElementById('trf-qty').value) || 0;
-      const p = getProduct(pId);
-      const unitSel = document.getElementById('trf-unit-select');
-      const unitName = (unitSel && unitSel.value) || (p ? p.unit : '');
-      const factor = p ? getUnitFactor(p, unitName) : 1;
-      const qty = Number((qtyRaw * factor).toFixed(2));
-      const convNote = factor > 1 ? `Kirim ${qtyRaw} ${unitName} (${qty} ${p.unit})` : '';
-      const rawNote = document.getElementById('trf-note').value.trim();
-      const note = [convNote, rawNote].filter(Boolean).join(' • ');
       if (fromLoc === toLoc) { showToast('Lokasi asal dan tujuan tidak boleh sama.'); return; }
-      if (!p || qty <= 0) { showToast('Pilih barang dan jumlah transfer dulu, bos.'); return; }
-      const srcStock = p.stock[fromLoc] || 0;
-      if (qty > srcStock) { showToast(`Stok di ${LOCATIONS[fromLoc].short} tidak cukup!`); return; }
 
-      p.stock[fromLoc] = Number((srcStock - qty).toFixed(2));
+      // Allow 1-tap submit even if user forgot to click "+ Tambah ke Daftar Kirim"
+      if (transferCart.length === 0) {
+        if (!addCurrentItemToTransferCart()) return;
+      }
 
+      // Final stock check across all items
+      const qtyByProduct = {};
+      for (const it of transferCart) {
+        qtyByProduct[it.productId] = (qtyByProduct[it.productId] || 0) + (Number(it.qty) || 0);
+      }
+      for (const [pid, need] of Object.entries(qtyByProduct)) {
+        const p = getProduct(pid);
+        if (!p || need > (p.stock[fromLoc] || 0)) {
+          showToast(`Stok ${p ? p.name : pid} di ${LOCATIONS[fromLoc].short} tidak cukup!`);
+          return;
+        }
+      }
+
+      // Deduct stock from source location
+      const itemsToSave = transferCart.map(it => {
+        const p = getProduct(it.productId);
+        p.stock[fromLoc] = Number(((p.stock[fromLoc] || 0) - it.qty).toFixed(2));
+        return {
+          productId: it.productId,
+          productName: it.productName,
+          unit: it.unit,
+          qty: it.qty,
+          rawQty: it.rawQty,
+          rawUnit: it.rawUnit,
+          receivedQty: null
+        };
+      });
+
+      const rawNote = document.getElementById('trf-note').value.trim();
       state.transferCounter = (state.transferCounter || 0) + 1;
       const code = `TRF-${String(state.transferCounter).padStart(4, '0')}`;
+      const first = itemsToSave[0];
       const trf = {
         code, from: fromLoc, to: toLoc,
-        productId: p.id, productName: p.name, unit: p.unit, qty, note,
+        items: itemsToSave,
+        // Keep legacy top-level fields populated for backward compatibility
+        productId: first.productId,
+        productName: itemsToSave.length > 1 ? `${itemsToSave.length} barang (${first.productName}, ...)` : first.productName,
+        unit: itemsToSave.length > 1 ? 'item' : first.unit,
+        qty: itemsToSave.length > 1 ? itemsToSave.length : first.qty,
+        note: rawNote,
         status: 'IN_TRANSIT', receivedQty: null, receiveNote: '', receivedAt: '',
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
       };
       state.transferLogs.unshift(trf);
+      transferCart = [];
       document.getElementById('trf-note').value = '';
+      renderTransferCart();
       saveState();
       populateTransferSelect();
       renderAll();
       openSuratJalanModal(trf);
-      showToast(`Surat jalan ${code} dibuat — menunggu Terima Barang!`);
+      showToast(`Surat jalan ${code} (${itemsToSave.length} barang) dibuat!`);
     });
 
     document.getElementById('trf-log-list').addEventListener('click', (e) => {
@@ -3627,16 +3783,7 @@
       if (!btn) return;
       const t = (state.transferLogs || []).find(x => x.code === btn.dataset.copyTrf);
       if (!t) return;
-      const waText = [
-        `*SURAT JALAN INTERNAL — TOKO WAHYU*`,
-        `No: ${t.code}`,
-        `Dari: ${LOCATIONS[t.from].name}`,
-        `Ke: ${LOCATIONS[t.to].name}`,
-        `Barang: ${t.productName} (${t.qty} ${t.unit})`,
-        t.note ? `Catatan: ${t.note}` : '',
-        `Jam: ${t.time}`,
-        `Status: Transfer Internal (Omzet Rp 0)`
-      ].filter(Boolean).join('\n');
+      const waText = formatSuratJalanWA(t);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(waText).then(() => showToast(`Surat jalan ${t.code} disalin ke WA!`)).catch(() => copyFallback(waText));
       } else {
@@ -3675,15 +3822,23 @@
     // === SURAT JALAN, TERIMA BARANG, BUKTI BAYAR UTANG, CARI STOK & PULIHKAN BACKUP ===
     let activeSJCode = null;
     function formatSuratJalanWA(t) {
+      const items = getTransferItems(t);
+      const hasDiff = t.status === 'RECEIVED' && items.some(it => it.receivedQty !== null && it.receivedQty !== undefined && Number(it.receivedQty) !== Number(it.qty));
       const statusText = t.status === 'IN_TRANSIT'
         ? 'DALAM PERJALANAN (Menunggu Terima Barang)'
-        : (t.receivedQty !== null && t.receivedQty !== t.qty ? `DITERIMA SELISIH (${t.receivedQty}/${t.qty} ${t.unit})` : 'DITERIMA LENGKAP');
+        : (hasDiff ? 'DITERIMA DENGAN SELISIH' : 'DITERIMA LENGKAP');
+      const itemLines = items.map((it, i) => {
+        const diff = (it.receivedQty !== null && it.receivedQty !== undefined && Number(it.receivedQty) !== Number(it.qty))
+          ? ` → diterima ${it.receivedQty} ${it.unit}` : '';
+        return `${i + 1}. ${it.productName} — ${it.qty} ${it.unit}${diff}`;
+      });
       return [
         '*SURAT JALAN INTERNAL — TOKO WAHYU*',
         `No: ${t.code}`,
         `Dari: ${LOCATIONS[t.from].name}`,
         `Ke: ${LOCATIONS[t.to].name}`,
-        `Barang: ${t.productName} (${t.qty} ${t.unit})`,
+        `Daftar Barang (${items.length} jenis):`,
+        ...itemLines,
         t.note ? `Catatan Sopir: ${t.note}` : '',
         `Jam Kirim: ${t.time}`,
         `Status: ${statusText}`,
@@ -3694,9 +3849,18 @@
 
     function openSuratJalanModal(t) {
       activeSJCode = t.code;
+      const items = getTransferItems(t);
+      const hasDiff = t.status === 'RECEIVED' && items.some(it => it.receivedQty !== null && it.receivedQty !== undefined && Number(it.receivedQty) !== Number(it.qty));
       const statusLabel = t.status === 'IN_TRANSIT'
         ? 'DALAM PERJALANAN'
-        : (t.receivedQty !== null && t.receivedQty !== t.qty ? `SELISIH (${t.receivedQty}/${t.qty})` : 'DITERIMA LENGKAP');
+        : (hasDiff ? 'DITERIMA (ADA SELISIH)' : 'DITERIMA LENGKAP');
+      const itemsHtml = items.map((it, i) => `
+        <div class="py-1 border-b border-dotted border-slate-300 last:border-b-0">
+          <div class="font-bold">${i + 1}. ${it.productName}</div>
+          <div class="flex justify-between"><span>Kirim</span><strong>${it.qty} ${it.unit}${it.rawUnit && it.rawUnit !== it.unit ? ` (${it.rawQty} ${it.rawUnit})` : ''}</strong></div>
+          ${it.receivedQty !== null && it.receivedQty !== undefined ? `<div class="flex justify-between text-[11px]"><span>Diterima</span><strong>${it.receivedQty} ${it.unit}</strong></div>` : ''}
+        </div>
+      `).join('');
       document.getElementById('sj-print-area').innerHTML = `
         <div class="text-center border-b border-dashed border-slate-400 pb-2 mb-2">
           <div class="font-extrabold text-base">TOKO WAHYU</div>
@@ -3707,12 +3871,11 @@
           <div>No: <strong>${t.code}</strong></div>
           <div>Dari: <strong>${LOCATIONS[t.from].name}</strong></div>
           <div>Ke: <strong>${LOCATIONS[t.to].name}</strong></div>
+          <div>Total: <strong>${items.length} jenis barang</strong></div>
         </div>
-        <div class="space-y-1 border-b border-dashed border-slate-400 pb-2 mb-2">
-          <div class="font-bold">${t.productName}</div>
-          <div class="flex justify-between"><span>Jumlah Kirim</span><strong>${t.qty} ${t.unit}</strong></div>
-          ${t.receivedQty !== null ? `<div class="flex justify-between"><span>Jumlah Terima</span><strong>${t.receivedQty} ${t.unit}</strong></div>` : ''}
-          ${t.note ? `<div>Sopir: ${t.note}</div>` : ''}
+        <div class="space-y-0.5 border-b border-dashed border-slate-400 pb-2 mb-2">
+          ${itemsHtml}
+          ${t.note ? `<div class="pt-1">Sopir: ${t.note}</div>` : ''}
         </div>
         <div class="text-center font-bold">${statusLabel}</div>
         ${t.receiveNote ? `<div class="text-center text-[11px] mt-1">Catatan: ${t.receiveNote}</div>` : ''}
@@ -3744,9 +3907,22 @@
       const t = (state.transferLogs || []).find(x => x.code === code);
       if (!t || t.status !== 'IN_TRANSIT') return;
       receivingTrfCode = code;
-      document.getElementById('rcv-title').textContent = `${t.code} • ${t.productName}`;
-      document.getElementById('rcv-detail').innerHTML = `Dari <strong>${LOCATIONS[t.from].name}</strong> ke <strong>${LOCATIONS[t.to].name}</strong> • Dikirim: <strong>${t.qty} ${t.unit}</strong>`;
-      document.getElementById('rcv-qty-input').value = t.qty;
+      const items = getTransferItems(t);
+      document.getElementById('rcv-title').textContent = `${t.code} • ${items.length} jenis barang`;
+      document.getElementById('rcv-detail').innerHTML = `Dari <strong>${LOCATIONS[t.from].name}</strong> ke <strong>${LOCATIONS[t.to].name}</strong>`;
+      const listEl = document.getElementById('rcv-items-list');
+      listEl.innerHTML = items.map((it, idx) => `
+        <div class="border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2 bg-slate-50">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 text-sm truncate">${it.productName}</div>
+            <div class="text-xs text-slate-500">Dikirim: ${it.qty} ${it.unit}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <input type="number" data-rcv-idx="${idx}" step="0.5" min="0" value="${it.qty}" class="w-20 border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-sm font-bold text-right">
+            <span class="text-xs font-bold text-slate-600">${it.unit}</span>
+          </div>
+        </div>
+      `).join('');
       document.getElementById('rcv-note-input').value = '';
       const m = document.getElementById('modal-receive-trf');
       m.classList.remove('hidden'); m.classList.add('flex');
@@ -3761,27 +3937,35 @@
     document.getElementById('rcv-confirm').addEventListener('click', () => {
       const t = (state.transferLogs || []).find(x => x.code === receivingTrfCode);
       if (!t) return;
-      const rcvQty = Math.max(0, Number(document.getElementById('rcv-qty-input').value) || 0);
+      const items = getTransferItems(t);
       const rcvNote = document.getElementById('rcv-note-input').value.trim();
-      const p = getProduct(t.productId);
-      if (p) {
-        if (p.stock[t.to] === null || p.stock[t.to] === undefined) {
-          p.stock[t.to] = rcvQty;
-        } else {
-          p.stock[t.to] = Number((p.stock[t.to] + rcvQty).toFixed(2));
+      let hasAnyDiff = false;
+      items.forEach((it, idx) => {
+        const input = document.querySelector(`[data-rcv-idx="${idx}"]`);
+        const rcvQty = input ? Math.max(0, Number(input.value) || 0) : it.qty;
+        it.receivedQty = rcvQty;
+        if (rcvQty !== Number(it.qty)) hasAnyDiff = true;
+        const p = getProduct(it.productId);
+        if (p) {
+          if (p.stock[t.to] === null || p.stock[t.to] === undefined) {
+            p.stock[t.to] = rcvQty;
+          } else {
+            p.stock[t.to] = Number((p.stock[t.to] + rcvQty).toFixed(2));
+          }
         }
-      }
+      });
+      t.items = items;
       t.status = 'RECEIVED';
-      t.receivedQty = rcvQty;
+      t.receivedQty = items.length === 1 ? items[0].receivedQty : items.reduce((s, it) => s + it.receivedQty, 0);
       t.receiveNote = rcvNote;
       t.receivedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       saveState();
       closeReceiveModal();
       renderAll();
-      if (rcvQty !== t.qty) {
-        showToast(`Diterima dengan selisih (${rcvQty}/${t.qty} ${t.unit}) — dicatat di Log!`);
+      if (hasAnyDiff) {
+        showToast(`${t.code} diterima dengan selisih — tercatat di Log!`);
       } else {
-        showToast(`${t.code} diterima lengkap! Stok ${LOCATIONS[t.to].short} bertambah.`);
+        showToast(`${t.code} diterima lengkap (${items.length} barang)! Stok ${LOCATIONS[t.to].short} bertambah.`);
       }
     });
 
