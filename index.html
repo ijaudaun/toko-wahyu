@@ -948,6 +948,12 @@
             <button id="btn-restore-json" type="button" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-sm font-bold px-3 py-1.5 rounded-xl">
               Pulihkan
             </button>
+            <button id="btn-seed-demo" type="button" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold px-3 py-1.5 rounded-xl">
+              Muat Contoh Demo
+            </button>
+            <button id="btn-clear-logs" type="button" class="bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 text-sm font-bold px-3 py-1.5 rounded-xl">
+              Kosongkan Transaksi
+            </button>
             <input id="input-restore-json" type="file" accept=".json,application/json" class="hidden">
           </div>
         </div>
@@ -965,6 +971,21 @@
             <input id="trf-log-search" type="search" placeholder="Cari TRF- / cabang / barang / sopir..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
           </div>
           <div id="trf-log-list" class="divide-y divide-slate-100 px-3.5 text-[15px]"></div>
+        </div>
+
+        <!-- Riwayat Barang Masuk Supplier (Semua: Lunas & Utang) -->
+        <div data-log-group="gudang" class="warehouse-only bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-sky-50 border-b border-sky-200 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base text-sky-950">Riwayat Barang Masuk</h2>
+              <p class="text-sm text-sky-800">Semua catatan barang datang (Lunas &amp; Utang).</p>
+            </div>
+            <span id="log-stockin-pill" class="text-[15px] font-extrabold bg-sky-200 text-sky-950 px-2.5 py-0.5 rounded-full shrink-0">0</span>
+          </div>
+          <div class="px-3.5 pt-2.5">
+            <input id="stockin-log-search" type="search" placeholder="Cari supplier / barang / tanggal / BIN-..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+          <div id="stockin-log-list" class="divide-y divide-slate-100 px-3.5 text-sm"></div>
         </div>
 
         <!-- Daftar Piutang / Tempo -->
@@ -2469,7 +2490,7 @@
               <div class="text-sm mt-0.5">
                 <span class="font-bold text-slate-900">Ecer ${formatRp(p.retailPrice)}</span>
                 <span class="text-slate-300 mx-1">•</span>
-                <span class="font-bold text-emerald-700">Pak ${formatRp(p.wholesalePrice)}</span>${p.bulkPrice ? ` <span class="text-slate-300">•</span> <span class="font-bold text-emerald-800">Dus ${formatRp(p.bulkPrice)}</span>` : ''}${p.costPrice ? ` <span class="text-slate-300">•</span> <span class="cost-price-tag text-slate-500">Modal ${formatRp(p.costPrice)}</span>` : ''}
+                <span class="font-bold text-emerald-700">Grosir ${formatRp(p.wholesalePrice)}</span>${p.bulkPrice ? ` <span class="text-slate-300">•</span> <span class="font-bold text-emerald-800">Dus ${formatRp(p.bulkPrice)}</span>` : ''}${p.costPrice ? ` <span class="text-slate-300">•</span> <span class="cost-price-tag text-slate-500">Modal ${formatRp(p.costPrice)}</span>` : ''}
               </div>
             </div>
             <div class="flex flex-col gap-1.5 shrink-0">
@@ -2872,7 +2893,8 @@
     }
 
     function applyDeviceMode() {
-      const resolved = devicePref === 'auto' ? detectAutoDevice() : devicePref;
+      const rawResolved = devicePref === 'auto' ? detectAutoDevice() : devicePref;
+      const resolved = rawResolved === 'tablet' ? 'desktop' : rawResolved;
       document.body.setAttribute('data-device', resolved);
       document.body.setAttribute('data-tab', currentTab);
       const labelMap = { mobile: 'HP', tablet: 'Tablet', desktop: 'PC' };
@@ -3899,9 +3921,15 @@
           : (hasDiff
               ? `<span class="text-[13px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded">Ada Selisih</span>`
               : `<span class="text-[13px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">Diterima ✓</span>`);
+        const fmtTrfItem = (it) => {
+          const hasRcv = t.status === 'RECEIVED' && it.receivedQty !== null && it.receivedQty !== undefined && Number(it.receivedQty) !== Number(it.qty);
+          if (!hasRcv) return `${it.productName} (${it.qty} ${it.unit})`;
+          const diff = Number((Number(it.receivedQty) - Number(it.qty)).toFixed(2));
+          return `${it.productName} (kirim ${it.qty}, diterima ${it.receivedQty}, selisih ${diff > 0 ? '+' : ''}${diff} ${it.unit})`;
+        };
         const summary = items.length > 1
-          ? `${items.length} barang: ` + items.map(it => `${it.productName} (${it.qty} ${it.unit})`).join(', ')
-          : (items[0] ? `${items[0].productName} (${items[0].qty} ${items[0].unit})` : '-');
+          ? `${items.length} barang: ` + items.map(fmtTrfItem).join(', ')
+          : (items[0] ? fmtTrfItem(items[0]) : '-');
         return `<div class="py-2.5 flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -4986,6 +5014,21 @@
     });
 
     document.getElementById('search-input').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val.length >= 4 && typeof applyScannedBarcode === 'function') {
+        const lower = val.toLowerCase();
+        const exactHit = getAvailableProducts().some(p =>
+          String(p.barcode || '').toLowerCase() === lower ||
+          (Array.isArray(p.conversions) && p.conversions.some(c => String(c.barcode || '').toLowerCase() === lower))
+        );
+        if (exactHit && applyScannedBarcode(val)) {
+          if (typeof playScanBeep === 'function') playScanBeep();
+          e.target.value = '';
+          searchQuery = '';
+          renderAll();
+          return;
+        }
+      }
       searchQuery = e.target.value;
       renderProducts();
     });
@@ -6547,9 +6590,109 @@
         const grp = target.split(':')[1];
         document.querySelector('[data-tab="log"]')?.click();
         setTimeout(() => {
-          document.querySelector(`#log-filter-bar [data-log-filter="${grp}"]`)?.click();
+          document.querySelector(`#log-filter-bar [data-log-cat="${grp}"]`)?.click();
         }, 50);
       }
+    });
+
+    // === V17: RIWAYAT BARANG MASUK SUPPLIER (LOG -> GUDANG) ===
+    function renderStockInLogs() {
+      const pill = document.getElementById('log-stockin-pill');
+      const list = document.getElementById('stockin-log-list');
+      if (!pill || !list) return;
+      const allLogs = state.stockInLogs || [];
+      pill.textContent = allLogs.length;
+      const q = (document.getElementById('stockin-log-search')?.value || '').trim().toLowerCase();
+      const logs = q ? allLogs.filter(l =>
+        String(l.supplier || '').toLowerCase().includes(q) ||
+        String(l.name || '').toLowerCase().includes(q) ||
+        String(l.date || '').toLowerCase().includes(q) ||
+        String(l.batchId || l.id || '').toLowerCase().includes(q) ||
+        String(l.locationName || '').toLowerCase().includes(q)
+      ) : allLogs;
+      if (logs.length === 0) {
+        list.innerHTML = '<div class="py-4 text-center text-slate-400">Belum ada riwayat barang masuk.</div>';
+        return;
+      }
+      const hideCost = (typeof currentRole !== 'undefined' && currentRole === 'gudang');
+      list.innerHTML = logs.map(l => {
+        const isPaid = l.payStatus === 'LUNAS';
+        const badge = isPaid
+          ? '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">Lunas</span>'
+          : '<span class="text-[11px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded">Utang</span>';
+        return `<div class="py-2.5 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-slate-900">${l.supplier || 'Supplier Umum'}</span>
+              ${badge}
+            </div>
+            <div class="text-sm font-semibold text-slate-800 mt-0.5">${l.name} (+${l.qty} ${l.unit || ''})</div>
+            <div class="text-xs text-slate-500">${l.date || '-'}${l.time ? ' ' + l.time : ''} • ${l.locationName || '-'}${l.note ? ` • ${l.note}` : ''}</div>
+          </div>
+          ${hideCost ? '' : `<div class="text-right shrink-0">
+            <div class="font-extrabold text-sky-900">${formatRp(l.totalRp || 0)}</div>
+            <div class="text-[11px] text-slate-500">${formatRp(l.cost || 0)}/${l.unit || 'pcs'}</div>
+          </div>`}
+        </div>`;
+      }).join('');
+    }
+    document.getElementById('stockin-log-search')?.addEventListener('input', renderStockInLogs);
+    document.getElementById('stockin-log-search')?.addEventListener('search', renderStockInLogs);
+
+    // === V17: DYNAMIC MULTI-SATUAN PLACEHOLDER ===
+    document.getElementById('np-conv-list')?.addEventListener('change', (e) => {
+      const sel = e.target.closest('.np-conv-unit');
+      if (!sel) return;
+      const row = sel.closest('.np-conv-row');
+      if (!row) return;
+      const u = sel.value || 'satuan';
+      const prInp = row.querySelector('.np-conv-price');
+      if (prInp) prInp.placeholder = `Harga jual/${u}`;
+      const bcInp = row.querySelector('.np-conv-bc');
+      if (bcInp) bcInp.placeholder = `Barcode ${u}`;
+      const scanBtn = row.querySelector('.np-conv-bc-scan');
+      if (scanBtn) scanBtn.title = `Scan barcode ${u}`;
+    });
+
+    // === V17: MUAT CONTOH DEMO & KOSONGKAN TRANSAKSI (OWNER) ===
+    document.getElementById('btn-seed-demo')?.addEventListener('click', () => {
+      ensureV4State();
+      const today = new Date().toISOString().slice(0, 10);
+      const dueFuture = getOffsetDateISO(10);
+      const duePast = getOffsetDateISO(-3);
+      state.transactions = [
+        { id: 'DEMO-TX-1', invoice: 'PS1-D001', date: today, time: '09:15', location: 'PUSAT', locationName: 'Pusat Distribusi', customer: 'Umum', paymentMethod: 'Tunai', grandTotal: 15000, cogsFifo: 10200, remainingAmount: 0, paidAmount: 15000, items: [{ productId: 'jj-jeruk', name: 'JasJus Jeruk', qty: 3, unit: 'renteng', price: 5000, subtotal: 15000 }], voided: false },
+        { id: 'DEMO-TX-2', invoice: 'PS1-D002', date: today, time: '10:05', location: 'PUSAT', locationName: 'Pusat Distribusi', customer: 'Warung Bu Siti', paymentMethod: 'Campur', splitCash: 10000, splitNonCash: 11000, grandTotal: 21000, cogsFifo: 17000, remainingAmount: 0, paidAmount: 21000, items: [{ productId: 'jj-jeruk', name: 'JasJus Jeruk', qty: 3, unit: 'renteng', price: 4200, subtotal: 12600 }, { productId: 'jj-anggur', name: 'JasJus Anggur', qty: 2, unit: 'renteng', price: 4200, subtotal: 8400 }], voided: false },
+        { id: 'DEMO-TX-3', invoice: 'MM1-D003', date: today, time: '11:20', location: 'MINIMARKET', locationName: 'Cab. Minimarket', customer: 'Toko Berkah', paymentMethod: 'Tempo / Piutang', dueDate: duePast, grandTotal: 45000, cogsFifo: 35000, remainingAmount: 45000, paidAmount: 0, items: [{ productId: 'sprite-390', name: 'Sprite 390ml', qty: 10, unit: 'botol', price: 4500, subtotal: 45000 }], voided: false },
+        { id: 'DEMO-TX-4', invoice: 'MM1-D004', date: today, time: '13:00', location: 'MINIMARKET', locationName: 'Cab. Minimarket', customer: 'Salah Input', paymentMethod: 'Tunai', grandTotal: 5000, cogsFifo: 3500, remainingAmount: 0, paidAmount: 5000, items: [{ productId: 'sprite-390', name: 'Sprite 390ml', qty: 1, unit: 'botol', price: 5000, subtotal: 5000 }], voided: true }
+      ];
+      state.stockInLogs = [
+        { id: 'DEMO-IN-1', batchId: 'BIN-D101', productId: 'jj-jeruk', name: 'JasJus Jeruk', qty: 30, unit: 'renteng', cost: 3400, totalRp: 102000, supplier: 'PT Wings Distribusi', date: today, time: '08:00', payStatus: 'UTANG', dueDate: dueFuture, paidRp: 0, note: 'Nota BIN-D101', location: 'PUSAT', locationName: 'Pusat Distribusi' },
+        { id: 'DEMO-IN-2', batchId: 'BIN-D102', productId: 'sprite-390', name: 'Sprite 390ml', qty: 24, unit: 'botol', cost: 3500, totalRp: 84000, supplier: 'Agen Minuman Kalsel', date: today, time: '08:30', payStatus: 'LUNAS', dueDate: '', paidRp: 84000, paidDate: today, paidTime: '08:35', paidBy: 'Owner', note: 'Nota BIN-D102', location: 'PUSAT', locationName: 'Pusat Distribusi' }
+      ];
+      state.transferLogs = [
+        { code: 'TRF-D001', from: 'PUSAT', to: 'MINIMARKET', status: 'IN_TRANSIT', time: '13:45', note: 'Driver Agus', items: [{ productId: 'jj-jeruk', productName: 'JasJus Jeruk', qty: 10, unit: 'renteng', receivedQty: null }] },
+        { code: 'TRF-D002', from: 'PUSAT', to: 'MINIMARKET', status: 'RECEIVED', time: '09:30', note: 'Pagi', receiveNote: '1 botol penyok', items: [{ productId: 'sprite-390', productName: 'Sprite 390ml', qty: 12, unit: 'botol', receivedQty: 11 }] }
+      ];
+      state.shrinkageLogs = [
+        { id: 'DEMO-ADJ-1', type: 'kurang', title: 'Sprite 390ml — Pecah / Rusak', detail: 'Stok 120 → 119 botol (selisih -1 botol)', lossKg: 1, unit: 'botol', lossRp: 3500, locationName: 'Cab. Minimarket', byRole: 'Gudang', time: '10:15', note: 'Jatuh saat bongkar' }
+      ];
+      saveState();
+      renderAll();
+      showToast('Contoh data skenario lengkap berhasil dimuat!');
+    });
+
+    document.getElementById('btn-clear-logs')?.addEventListener('click', () => {
+      if (!confirm('Kosongkan semua transaksi, utang, transfer, susut & gaji demo? Daftar barang tetap aman.')) return;
+      state.transactions = [];
+      state.stockInLogs = [];
+      state.transferLogs = [];
+      state.shrinkageLogs = [];
+      state.payrollLogs = [];
+      state.employees.forEach(e => { e.kasbon = 0; });
+      saveState();
+      renderAll();
+      showToast('Data transaksi dikosongkan — siap dipakai harian!');
     });
     const _origRenderAllV4 = renderAll;
     renderAll = function() {
@@ -6561,6 +6704,7 @@
       populateBinSelect(binSelectedId);
       renderBinCart();
       renderOwnerDashboard();
+      renderStockInLogs();
     };
     ensureV4State();
     renderLabaRugi();
@@ -6570,6 +6714,7 @@
     populateBinSelect(binSelectedId);
     renderBinCart();
     renderOwnerDashboard();
+    renderStockInLogs();
 
   </script>
 
