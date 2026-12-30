@@ -477,6 +477,49 @@
         </div>
 
         <!-- Peringatan Stok Menipis -->
+        <!-- OWNER ONLY: DASHBOARD RINGKASAN EKSEKUTIF -->
+        <div id="owner-dash-card" class="owner-only owner-secret bg-white rounded-2xl border border-emerald-300 shadow-sm overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base text-emerald-950">Ringkasan Owner</h2>
+              <p class="text-xs text-emerald-800">Ketuk kartu mana saja untuk lihat detail laporan.</p>
+            </div>
+            <span class="text-[11px] font-extrabold bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded-full shrink-0">Khusus Owner</span>
+          </div>
+          <div class="p-3 grid grid-cols-2 gap-2">
+            <button type="button" data-od-jump="log:kasir" class="text-left bg-slate-50 hover:bg-emerald-50 border border-slate-200 rounded-xl p-2.5 transition">
+              <div class="text-[11px] font-bold text-slate-500">Omzet Hari Ini</div>
+              <div id="od-omzet" class="text-sm font-extrabold text-slate-900 mt-0.5">Rp 0</div>
+              <div id="od-omzet-sub" class="text-[11px] text-slate-500">0 nota</div>
+            </button>
+            <button type="button" data-od-jump="log:keuangan" class="text-left bg-emerald-50/70 hover:bg-emerald-100 border border-emerald-200 rounded-xl p-2.5 transition">
+              <div class="text-[11px] font-bold text-emerald-800">Laba Bersih (FIFO)</div>
+              <div id="od-laba" class="text-sm font-extrabold text-emerald-800 mt-0.5">Rp 0</div>
+              <div class="text-[11px] text-emerald-700">Omzet−HPP−Susut−Gaji</div>
+            </button>
+            <button type="button" data-od-jump="log:keuangan" class="text-left bg-rose-50/60 hover:bg-rose-100 border border-rose-200 rounded-xl p-2.5 transition">
+              <div class="text-[11px] font-bold text-rose-800">Utang Supplier</div>
+              <div id="od-utang" class="text-sm font-extrabold text-rose-700 mt-0.5">Rp 0</div>
+              <div id="od-utang-sub" class="text-[11px] text-rose-600">0 nota belum lunas</div>
+            </button>
+            <button type="button" data-od-jump="log:kasir" class="text-left bg-amber-50/70 hover:bg-amber-100 border border-amber-200 rounded-xl p-2.5 transition">
+              <div class="text-[11px] font-bold text-amber-900">Piutang Tempo</div>
+              <div id="od-piutang" class="text-sm font-extrabold text-amber-800 mt-0.5">Rp 0</div>
+              <div id="od-piutang-sub" class="text-[11px] text-amber-700">0 nota aktif</div>
+            </button>
+            <button type="button" data-od-jump="log:gudang" class="text-left bg-teal-50/70 hover:bg-teal-100 border border-teal-200 rounded-xl p-2.5 transition">
+              <div class="text-[11px] font-bold text-teal-900">Transfer di Jalan</div>
+              <div id="od-trf" class="text-sm font-extrabold text-teal-800 mt-0.5">0 Kiriman</div>
+              <div id="od-trf-sub" class="text-[11px] text-teal-700">Menunggu terima</div>
+            </button>
+            <button type="button" data-od-jump="stok" class="text-left bg-sky-50/70 hover:bg-sky-100 border border-sky-200 rounded-xl p-2.5 transition">
+              <div class="text-[11px] font-bold text-sky-900">Stok Menipis</div>
+              <div id="od-low" class="text-sm font-extrabold text-sky-800 mt-0.5">0 Barang</div>
+              <div id="od-susut-sub" class="text-[11px] text-slate-600">Susut: Rp 0</div>
+            </button>
+          </div>
+        </div>
+
         <div id="home-low-stock-card" class="hidden bg-white rounded-2xl p-3.5 border border-rose-200 shadow-sm space-y-2">
           <div class="flex items-center justify-between">
             <p class="text-[15px] font-bold text-rose-900">Peringatan Stok Menipis</p>
@@ -557,8 +600,8 @@
         </div>
 
         <!-- Barang Masuk Supplier (Multi-Barang, Tanpa PO) -->
-        <div id="bin-card" class="warehouse-only bg-white rounded-2xl border border-sky-300 shadow-sm overflow-hidden">
-          <div class="px-3.5 py-2.5 bg-sky-50 border-b border-sky-200 flex items-center justify-between gap-2">
+        <div id="bin-card" class="warehouse-only bg-white rounded-2xl border border-sky-300 shadow-sm">
+          <div class="px-3.5 py-2.5 bg-sky-50 border-b border-sky-200 rounded-t-2xl flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-sky-950">Barang Masuk Supplier</h2>
               <p class="text-sm text-sky-800">Input banyak barang sekaligus — 1 nota supplier (tanpa PO).</p>
@@ -596,7 +639,7 @@
                 <input id="bin-search" type="search" autocomplete="off" placeholder="Ketik nama / scan barcode..." class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-3 py-2 text-[15px] font-semibold focus:outline-none focus:ring-2 focus:ring-sky-600">
                 <button id="bin-scan-btn" type="button" title="Scan barcode barang masuk" class="shrink-0 h-10 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-sm font-bold px-3 rounded-xl">📷 Scan</button>
               </div>
-              <div id="bin-combo-list" class="hidden absolute left-0 right-0 top-[72px] z-40 bg-white border border-sky-300 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+              <div id="bin-combo-list" class="hidden absolute left-0 right-0 top-full mt-1 z-[60] bg-white border border-sky-300 rounded-xl shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
               <select id="bin-product" class="hidden"></select>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -645,8 +688,8 @@
         </div>
 
         <!-- Transfer Stok Antar Cabang (Pusat -> Cabang, Omzet Rp 0) -->
-        <div class="warehouse-only bg-white rounded-2xl border border-teal-300 shadow-sm overflow-hidden">
-          <div class="px-3.5 py-2.5 bg-teal-50 border-b border-teal-200 flex items-center justify-between gap-2">
+        <div class="warehouse-only bg-white rounded-2xl border border-teal-300 shadow-sm">
+          <div class="px-3.5 py-2.5 bg-teal-50 border-b border-teal-200 rounded-t-2xl flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-teal-950">Transfer Stok Antar Cabang</h2>
               <p class="text-sm text-teal-800">Pindah barang internal — <strong>Omzet Rp 0</strong> (anti pajak dobel).</p>
@@ -680,7 +723,7 @@
                   <input id="trf-search" type="search" autocomplete="off" placeholder="Ketik nama / scan barcode..." class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-3 py-2 text-[15px] font-semibold focus:outline-none focus:ring-2 focus:ring-teal-600">
                   <button id="trf-scan-btn" type="button" title="Scan barcode barang transfer" class="shrink-0 h-10 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-sm font-bold px-3 rounded-xl">📷 Scan</button>
                 </div>
-                <div id="trf-combo-list" class="hidden absolute left-0 right-0 top-[68px] z-40 bg-white border border-teal-300 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                <div id="trf-combo-list" class="hidden absolute left-0 right-0 top-full mt-1 z-[60] bg-white border border-teal-300 rounded-xl shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
                 <select id="trf-product" class="hidden"></select>
               </div>
               <div class="grid grid-cols-2 gap-2">
@@ -713,15 +756,15 @@
         </div>
 
         <!-- Susut & Penyesuaian Stok (Universal — pola Kasir Pintar/Jurnal/Aplikasir) -->
-        <div class="warehouse-only bg-white rounded-2xl border border-rose-200 shadow-sm overflow-hidden">
-          <div class="px-3.5 py-2.5 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-2 flex-wrap">
+        <div class="warehouse-only bg-white rounded-2xl border border-rose-200 shadow-sm">
+          <div class="px-3.5 py-2.5 bg-rose-50 border-b border-rose-200 rounded-t-2xl flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <h2 class="font-bold text-base text-rose-950">Susut &amp; Penyesuaian Stok</h2>
-              <p class="text-sm text-rose-800">Pilih barang apa saja, catat alasan &amp; jejak stok awal → akhir.</p>
+              <h2 class="font-bold text-base text-rose-950">Susut / Opname &amp; Sortir</h2>
+              <p class="text-sm text-rose-800">Universal: bawang, telur, kacang, tepung, gula &amp; barang lainnya.</p>
             </div>
-            <div class="flex bg-white/90 border border-rose-200 rounded-xl p-0.5 text-sm font-bold shrink-0">
-              <button type="button" id="susut-tab-umum" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white transition">Susut / Opname</button>
-              <button type="button" id="susut-tab-bawang" class="px-2.5 py-1 rounded-lg text-rose-700 hover:bg-rose-50 transition">🧅 Sortir Bawang</button>
+            <div class="hidden">
+              <button type="button" id="susut-tab-umum"></button>
+              <button type="button" id="susut-tab-bawang"></button>
             </div>
           </div>
 
@@ -733,7 +776,7 @@
                 <input id="adj-search" type="search" autocomplete="off" placeholder="Ketik nama / scan barcode..." class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-3 py-2 text-[15px] font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500">
                 <button id="adj-scan-btn" type="button" title="Scan barcode barang" class="shrink-0 h-10 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-sm font-bold px-3 rounded-xl">📷 Scan</button>
               </div>
-              <div id="adj-combo-list" class="hidden absolute left-0 right-0 top-[44px] z-40 bg-white border border-rose-300 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+              <div id="adj-combo-list" class="hidden absolute left-0 right-0 top-full mt-1 z-[60] bg-white border border-rose-300 rounded-xl shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
               <select id="adj-product" class="hidden"></select>
             </div>
             <div class="grid grid-cols-3 gap-2">
@@ -742,6 +785,7 @@
                 <select id="adj-mode" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-[14px] font-bold">
                   <option value="kurang">Susut</option>
                   <option value="opname">Opname Fisik</option>
+                  <option value="sortir">Sortir / Repack</option>
                 </select>
               </div>
               <div>
@@ -765,6 +809,7 @@
                   <option value="Susut Timbangan">Susut Timbangan</option>
                   <option value="Hilang / Selisih">Hilang / Selisih</option>
                   <option value="Dipakai Sendiri">Dipakai Sendiri</option>
+                  <option value="Sortir / Repack">Sortir / Repack</option>
                   <option value="Salah Hitung">Salah Hitung</option>
                 </select>
               </div>
@@ -865,8 +910,12 @@
             </div>
             <span id="sup-debt-pill" class="text-sm font-extrabold bg-rose-200 text-rose-950 px-2.5 py-0.5 rounded-full shrink-0">Rp 0</span>
           </div>
-          <div class="px-3.5 pt-2.5">
-            <input id="sup-debt-search" type="search" placeholder="Cari supplier / nama barang..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+          <div class="px-3.5 pt-2.5 space-y-2">
+            <div class="flex bg-slate-100 rounded-xl p-0.5 text-xs font-bold">
+              <button type="button" id="sup-tab-unpaid" class="flex-1 py-1.5 rounded-lg bg-rose-600 text-white transition">Belum Lunas</button>
+              <button type="button" id="sup-tab-paid" class="flex-1 py-1.5 rounded-lg text-slate-600 hover:bg-white transition">Riwayat Lunas</button>
+            </div>
+            <input id="sup-debt-search" type="search" placeholder="Cari supplier / nama barang / tanggal..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
           </div>
           <div id="sup-debt-list" class="p-3.5 divide-y divide-slate-100 text-sm"></div>
         </div>
@@ -5543,7 +5592,7 @@
     }
     const trfSearchEl = document.getElementById('trf-search');
     if (trfSearchEl) {
-      trfSearchEl.addEventListener('input', () => populateTransferSelect());
+      trfSearchEl.addEventListener('input', () => openTrfCombo());
       trfSearchEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -5907,14 +5956,55 @@
       `;
     }
 
+    let supDebtTab = 'UNPAID';
     function renderSupplierDebts() {
       const pill = document.getElementById('sup-debt-pill');
       const list = document.getElementById('sup-debt-list');
+      const tabU = document.getElementById('sup-tab-unpaid');
+      const tabP = document.getElementById('sup-tab-paid');
       if (!pill || !list) return;
+      if (tabU && tabP) {
+        tabU.className = supDebtTab === 'UNPAID'
+          ? 'flex-1 py-1.5 rounded-lg bg-rose-600 text-white transition'
+          : 'flex-1 py-1.5 rounded-lg text-slate-600 hover:bg-white transition';
+        tabP.className = supDebtTab === 'PAID'
+          ? 'flex-1 py-1.5 rounded-lg bg-emerald-700 text-white transition'
+          : 'flex-1 py-1.5 rounded-lg text-slate-600 hover:bg-white transition';
+      }
+      const sdQ = (document.getElementById('sup-debt-search')?.value || '').trim().toLowerCase();
+      if (supDebtTab === 'PAID') {
+        const allPaid = (state.stockInLogs || []).filter(l => l.payStatus === 'LUNAS');
+        const totalPaid = allPaid.reduce((s, d) => s + (d.totalRp || d.paidRp || 0), 0);
+        pill.textContent = formatRp(totalPaid);
+        pill.className = 'text-sm font-extrabold bg-emerald-200 text-emerald-950 px-2.5 py-0.5 rounded-full shrink-0';
+        const paid = sdQ ? allPaid.filter(d =>
+          String(d.supplier || '').toLowerCase().includes(sdQ) ||
+          String(d.name || '').toLowerCase().includes(sdQ) ||
+          String(d.date || '').toLowerCase().includes(sdQ) ||
+          String(d.paidDate || '').toLowerCase().includes(sdQ)
+        ) : allPaid;
+        if (paid.length === 0) {
+          list.innerHTML = '<div class="py-3 text-center text-slate-400">Belum ada riwayat pelunasan supplier.</div>';
+          return;
+        }
+        list.innerHTML = paid.map(d => `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 truncate">${d.supplier || 'Supplier'} • ${d.name}</div>
+              <div class="text-xs text-slate-500 leading-snug"><span class="whitespace-nowrap">Lunas: ${d.paidDate || d.date || '-'}${d.paidTime ? ' ' + d.paidTime : ''}</span>${d.paidBy ? ` • <strong>${d.paidBy}</strong>` : ''}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <strong class="text-emerald-700">${formatRp(d.totalRp || d.paidRp || 0)}</strong>
+              <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Lunas</span>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
       const allDebts = (state.stockInLogs || []).filter(l => l.payStatus === 'UTANG' && (l.totalRp || 0) > (l.paidRp || 0));
       const totalDebt = allDebts.reduce((s, d) => s + ((d.totalRp || 0) - (d.paidRp || 0)), 0);
       pill.textContent = formatRp(totalDebt);
-      const sdQ = (document.getElementById('sup-debt-search')?.value || '').trim().toLowerCase();
+      pill.className = 'text-sm font-extrabold bg-rose-200 text-rose-950 px-2.5 py-0.5 rounded-full shrink-0';
       const debts = sdQ ? allDebts.filter(d =>
         String(d.supplier || '').toLowerCase().includes(sdQ) ||
         String(d.name || '').toLowerCase().includes(sdQ) ||
@@ -6035,9 +6125,13 @@
       if (!log) return;
       log.payStatus = 'LUNAS';
       log.paidRp = log.totalRp || 0;
+      log.paidDate = new Date().toISOString().slice(0, 10);
+      log.paidTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      log.paidBy = (typeof ROLE_META !== 'undefined' && ROLE_META[currentRole]) ? ROLE_META[currentRole].label : 'Owner';
       saveState();
       renderSupplierDebts();
-      showToast(`Utang ke ${log.supplier} dilunasi!`);
+      if (typeof renderOwnerDashboard === 'function') renderOwnerDashboard();
+      showToast(`Utang ke ${log.supplier} dilunasi (${log.paidBy})!`);
     });
 
     document.getElementById('btn-add-emp').addEventListener('click', () => openPayrollModal('ADD_EMP'));
@@ -6373,6 +6467,90 @@
       showToast(`Barang masuk ${count} item (${formatRp(totalNota)}) tersimpan!`);
     });
 
+
+    // Refresh live on native clear ('search' event) in PC Chrome without pressing Enter
+    ['bin-search', 'trf-search', 'adj-search', 'stok-search', 'search-input'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('search', () => {
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+
+    // === RIWAYAT LUNAS UTANG SUPPLIER TABS ===
+    document.getElementById('sup-tab-unpaid')?.addEventListener('click', () => { supDebtTab = 'UNPAID'; renderSupplierDebts(); });
+    document.getElementById('sup-tab-paid')?.addEventListener('click', () => { supDebtTab = 'PAID'; renderSupplierDebts(); });
+
+    // === UNIFIED SUSUT / OPNAME / SORTIR MODE ===
+    document.getElementById('adj-mode')?.addEventListener('change', (e) => {
+      const isSortir = e.target.value === 'sortir';
+      const panelBw = document.getElementById('susut-panel-bawang');
+      if (panelBw) panelBw.classList.toggle('hidden', !isSortir);
+      const qtyEl = document.getElementById('adj-qty')?.closest('.grid');
+      const reasonEl = document.getElementById('adj-reason')?.closest('.grid');
+      const sumEl = document.getElementById('adj-summary');
+      const btnEl = document.getElementById('btn-save-adj');
+      if (reasonEl) reasonEl.classList.toggle('hidden', isSortir);
+      if (sumEl) sumEl.classList.toggle('hidden', isSortir);
+      if (btnEl) btnEl.classList.toggle('hidden', isSortir);
+    });
+
+    // === DASHBOARD RINGKASAN OWNER DI BERANDA ===
+    function renderOwnerDashboard() {
+      const elOmz = document.getElementById('od-omzet');
+      if (!elOmz) return;
+      ensureV4State();
+      const txs = (state.transactions || []).filter(t => !t.voided);
+      const omzet = txs.reduce((s, t) => s + (t.grandTotal || 0), 0);
+      const hpp = txs.reduce((s, t) => {
+        if (typeof t.cogsFifo === 'number') return s + t.cogsFifo;
+        return s + (t.items || []).reduce((a, it) => a + (it.qty * (getProduct(it.productId)?.costPrice || 0)), 0);
+      }, 0);
+      const susutRp = (state.shrinkageLogs || []).reduce((s, l) => s + (l.lossRp || 0), 0);
+      const payrollOut = (state.payrollLogs || []).filter(l => l.type === 'GAJI').reduce((s, l) => s + (l.netAmount || 0), 0);
+      const labaBersih = omzet - hpp - susutRp - payrollOut;
+
+      const supDebts = (state.stockInLogs || []).filter(l => l.payStatus === 'UTANG' && (l.totalRp || 0) > (l.paidRp || 0));
+      const totalSupDebt = supDebts.reduce((s, d) => s + ((d.totalRp || 0) - (d.paidRp || 0)), 0);
+
+      const piutangList = txs.filter(t => t.paymentMethod === 'Tempo / Piutang' && (t.remainingAmount || 0) > 0);
+      const totalPiutang = piutangList.reduce((s, t) => s + (t.remainingAmount || 0), 0);
+      const todayISO = getOffsetDateISO(0);
+      const overdueCnt = piutangList.filter(t => t.dueDate && t.dueDate < todayISO).length;
+
+      const inTransit = (state.transferLogs || []).filter(t => t.status === 'IN_TRANSIT').length;
+      const lowItems = getAvailableProducts().filter(p => (p.stock[currentLocation] || 0) <= (p.minStock !== undefined ? p.minStock : 15)).length;
+
+      elOmz.textContent = formatRp(omzet);
+      document.getElementById('od-omzet-sub').textContent = `${txs.length} nota`;
+      const elLaba = document.getElementById('od-laba');
+      elLaba.textContent = formatRp(labaBersih);
+      elLaba.className = `text-sm font-extrabold mt-0.5 ${labaBersih >= 0 ? 'text-emerald-800' : 'text-rose-700'}`;
+      document.getElementById('od-utang').textContent = formatRp(totalSupDebt);
+      document.getElementById('od-utang-sub').textContent = `${supDebts.length} nota belum lunas`;
+      document.getElementById('od-piutang').textContent = formatRp(totalPiutang);
+      document.getElementById('od-piutang-sub').textContent = `${piutangList.length} aktif${overdueCnt ? ` • ${overdueCnt} telat` : ''}`;
+      document.getElementById('od-trf').textContent = `${inTransit} Kiriman`;
+      document.getElementById('od-trf-sub').textContent = inTransit > 0 ? 'Menunggu terima' : 'Semua diterima';
+      document.getElementById('od-low').textContent = `${lowItems} Barang`;
+      document.getElementById('od-susut-sub').textContent = `Susut: ${formatRp(susutRp)}`;
+    }
+    document.getElementById('owner-dash-card')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-od-jump]');
+      if (!btn) return;
+      const target = btn.dataset.odJump;
+      if (target === 'stok') {
+        document.querySelector('[data-tab="stok"]')?.click();
+        return;
+      }
+      if (target.startsWith('log:')) {
+        const grp = target.split(':')[1];
+        document.querySelector('[data-tab="log"]')?.click();
+        setTimeout(() => {
+          document.querySelector(`#log-filter-bar [data-log-filter="${grp}"]`)?.click();
+        }, 50);
+      }
+    });
     const _origRenderAllV4 = renderAll;
     renderAll = function() {
       _origRenderAllV4();
@@ -6382,6 +6560,7 @@
       initBinDates();
       populateBinSelect(binSelectedId);
       renderBinCart();
+      renderOwnerDashboard();
     };
     ensureV4State();
     renderLabaRugi();
@@ -6390,6 +6569,7 @@
     initBinDates();
     populateBinSelect(binSelectedId);
     renderBinCart();
+    renderOwnerDashboard();
 
   </script>
 

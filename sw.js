@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toko-wahyu-pwa-v15';
+const CACHE_NAME = 'toko-wahyu-pwa-v16-full';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
