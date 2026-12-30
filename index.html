@@ -2212,8 +2212,7 @@
     }
 
     function renderCategories() {
-      const stokQ = (document.getElementById('stok-search') ? document.getElementById('stok-search').value.trim().toLowerCase() : '');
-      const available = getAvailableProducts().filter(p => !stokQ || p.name.toLowerCase().includes(stokQ) || (p.group || '').toLowerCase().includes(stokQ));
+      const available = getAvailableProducts();
       const cats = ['Semua', ...new Set(available.map(p => p.category))];
       if (!cats.includes(selectedCategory)) selectedCategory = 'Semua';
 
@@ -2230,14 +2229,14 @@
       const q = searchQuery.trim().toLowerCase();
       const filtered = available.filter(p => {
         const matchCat = selectedCategory === 'Semua' || p.category === selectedCategory;
-        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.group && p.group.toLowerCase().includes(q));
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.group && p.group.toLowerCase().includes(q)) || String(p.barcode || '').toLowerCase().includes(q) || (Array.isArray(p.conversions) && p.conversions.some(c => String(c.barcode || '').toLowerCase().includes(q)));
         return matchCat && matchQ;
       });
 
       const container = document.getElementById('product-container');
       if (filtered.length === 0) {
         container.className = 'space-y-2';
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-[15px] text-slate-500">Barang tidak ada di kamar <strong>${LOCATIONS[currentLocation].name}</strong>.</div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-[15px] text-slate-500">Barang tidak ada di cabang <strong>${LOCATIONS[currentLocation].name}</strong>.</div>`;
         return;
       }
 
@@ -2390,7 +2389,18 @@
     }
 
     function renderStokCards() {
-      const available = getAvailableProducts();
+      const stokQ = (document.getElementById('stok-search') ? document.getElementById('stok-search').value.trim().toLowerCase() : '');
+      const available = getAvailableProducts().filter(p =>
+        !stokQ ||
+        p.name.toLowerCase().includes(stokQ) ||
+        (p.group || '').toLowerCase().includes(stokQ) ||
+        String(p.barcode || '').toLowerCase().includes(stokQ) ||
+        (Array.isArray(p.conversions) && p.conversions.some(c => String(c.barcode || '').toLowerCase().includes(stokQ)))
+      );
+      if (available.length === 0) {
+        document.getElementById('stok-cards').innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">Barang / barcode <strong>"${stokQ}"</strong> tidak ditemukan di cabang <strong>${LOCATIONS[currentLocation].name}</strong>.</div>`;
+        return;
+      }
       document.getElementById('stok-cards').innerHTML = available.map(p => {
         const stock = p.stock[currentLocation];
         return `
