@@ -259,6 +259,7 @@
   }
 
   /* === ROLE-BASED VISIBILITY (Owner / Kasir / Gudang) === */
+  .log-cat-hidden { display: none !important; }
   body[data-role="admin"] .owner-secret,
   body[data-role="admin"] #btn-reset-demo,
   body[data-role="admin"] #np-delete {
@@ -539,12 +540,108 @@
 
       <!-- TAB 3: STOK & HARGA TERBARU (Mobile Cards) -->
       <section id="tab-stok" class="hidden space-y-2.5">
+        <!-- Pintasan Transfer Masuk Dalam Perjalanan (khusus cabang tujuan) -->
+        <div id="stok-incoming-card" class="hidden bg-teal-50 border-2 border-teal-400 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-teal-800 uppercase tracking-wide">Kiriman Masuk</p>
+            <p class="text-sm font-bold text-teal-950"><span id="stok-incoming-count">0</span> Transfer menunggu diterima</p>
+          </div>
+          <button id="btn-stok-incoming" type="button" class="shrink-0 bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-2 rounded-xl">Lihat &amp; Terima</button>
+        </div>
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-base text-slate-800">Stok per Rasa &amp; Harga Terbaru</h2>
             <p class="text-sm text-slate-500">Ubah harga → detik itu juga aktif di Kasir.</p>
           </div>
           <span id="stok-location-badge" class="text-sm font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full shrink-0">Pusat</span>
+        </div>
+
+        <!-- Barang Masuk Supplier (Multi-Barang, Tanpa PO) -->
+        <div id="bin-card" class="warehouse-only bg-white rounded-2xl border border-sky-300 shadow-sm overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-sky-50 border-b border-sky-200 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base text-sky-950">Barang Masuk Supplier</h2>
+              <p class="text-sm text-sky-800">Input banyak barang sekaligus — 1 nota supplier (tanpa PO).</p>
+            </div>
+            <span class="text-[13px] font-extrabold bg-sky-200 text-sky-950 px-2.5 py-0.5 rounded-full shrink-0">Multi-Barang</span>
+          </div>
+          <div class="p-3.5 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="bin-supplier" class="block text-sm font-semibold text-slate-700 mb-1">Dari Supplier / Agen</label>
+                <input id="bin-supplier" type="text" placeholder="mis. PT Wings / Agen" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-[14px] font-semibold">
+              </div>
+              <div>
+                <label for="bin-date" class="block text-sm font-semibold text-slate-700 mb-1">Tanggal Masuk</label>
+                <input id="bin-date" type="date" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-[14px] font-semibold">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="bin-pay-status" class="block text-sm font-semibold text-slate-700 mb-1">Pembayaran</label>
+                <select id="bin-pay-status" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-[14px] font-bold">
+                  <option value="LUNAS">Lunas (Tunai/TF)</option>
+                  <option value="UTANG">Utang Supplier</option>
+                </select>
+              </div>
+              <div id="bin-due-wrap" class="hidden">
+                <label for="bin-due-date" class="block text-sm font-semibold text-rose-700 mb-1">Jatuh Tempo</label>
+                <input id="bin-due-date" type="date" class="w-full border border-rose-300 bg-rose-50 rounded-xl px-2.5 py-2 text-[14px] font-semibold">
+              </div>
+            </div>
+            <div class="relative pt-1 border-t border-slate-100">
+              <label for="bin-search" class="block text-sm font-semibold text-slate-700 mb-1">Cari / Scan Barang Masuk</label>
+              <div class="flex items-center gap-1.5">
+                <button id="bin-thumb-btn" type="button" title="Gambar barang" class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center text-xl shrink-0 overflow-hidden">📦</button>
+                <input id="bin-search" type="search" autocomplete="off" placeholder="Ketik nama / scan barcode..." class="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-3 py-2 text-[15px] font-semibold focus:outline-none focus:ring-2 focus:ring-sky-600">
+                <button id="bin-scan-btn" type="button" title="Scan barcode barang masuk" class="shrink-0 h-10 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-sm font-bold px-3 rounded-xl">📷 Scan</button>
+              </div>
+              <div id="bin-combo-list" class="hidden absolute left-0 right-0 top-[72px] z-40 bg-white border border-sky-300 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+              <select id="bin-product" class="hidden"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="bin-qty" class="block text-sm font-semibold text-slate-700 mb-1">Jumlah Masuk</label>
+                <input id="bin-qty" type="number" step="0.5" min="0.5" value="1" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-base font-bold">
+              </div>
+              <div>
+                <label for="bin-unit-select" class="block text-sm font-semibold text-slate-700 mb-1">Satuan Masuk</label>
+                <select id="bin-unit-select" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-[15px] font-bold"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="bin-cost" class="block text-sm font-semibold text-slate-700 mb-1">Harga Beli (Rp)</label>
+                <input id="bin-cost" type="number" min="0" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-base font-bold">
+              </div>
+              <div>
+                <label for="bin-cost-basis" class="block text-sm font-semibold text-slate-700 mb-1">Harga tsb. Per</label>
+                <select id="bin-cost-basis" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-[14px] font-bold">
+                  <option value="entry">Satuan masuk</option>
+                  <option value="base">Satuan terkecil</option>
+                </select>
+              </div>
+            </div>
+            <div id="bin-info" class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-sm text-sky-950"></div>
+            <button id="btn-add-bin-item" type="button" class="w-full py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-400 text-sky-900 font-bold text-[14px] transition">
+              + Tambah ke Daftar Masuk
+            </button>
+            <div id="bin-cart-box" class="hidden bg-sky-50/70 border border-sky-300 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-sky-950 uppercase tracking-wide">Daftar Barang Masuk</span>
+                <span id="bin-cart-count" class="text-xs font-bold bg-sky-200 text-sky-950 px-2 py-0.5 rounded-full">0 barang</span>
+              </div>
+              <div id="bin-cart-list" class="divide-y divide-sky-200/80 text-sm"></div>
+              <div class="flex items-center justify-between pt-1.5 border-t border-sky-300 text-sm font-extrabold text-sky-950">
+                <span>Total Nota Pembelian</span>
+                <span id="bin-cart-total">Rp 0</span>
+              </div>
+            </div>
+            <input id="bin-note" type="text" placeholder="No. nota supplier / catatan (opsional)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-[15px]">
+            <button id="btn-submit-bin" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-[15px] shadow-sm transition">
+              Simpan Barang Masuk
+            </button>
+          </div>
         </div>
 
         <!-- Transfer Stok Antar Cabang (Pusat -> Cabang, Omzet Rp 0) -->
@@ -735,8 +832,16 @@
 
       <!-- TAB 4: LOG OWNER & RIWAYAT -->
       <section id="tab-log" class="hidden space-y-3">
+        <!-- Filter Cepat Tab Log -->
+        <div id="log-filter-bar" class="owner-only flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <button type="button" data-log-cat="all" class="log-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-sm">Semua</button>
+          <button type="button" data-log-cat="keuangan" class="log-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700">Keuangan</button>
+          <button type="button" data-log-cat="gudang" class="log-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700">Gudang</button>
+          <button type="button" data-log-cat="kasir" class="log-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700">Kasir</button>
+          <button type="button" data-log-cat="audit" class="log-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700">Audit</button>
+        </div>
         <!-- OWNER ONLY: LABA RUGI RINGKAS (HPP FIFO) -->
-        <div class="owner-only owner-secret bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
+        <div data-log-group="keuangan" class="owner-only owner-secret bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-emerald-900 text-white flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="font-bold text-base">Laba Rugi Ringkas (HPP FIFO)</h2>
@@ -752,7 +857,7 @@
         </div>
 
         <!-- OWNER ONLY: UTANG SUPPLIER (BELUM LUNAS) -->
-        <div class="owner-only bg-white rounded-2xl border border-rose-200 shadow-sm overflow-hidden">
+        <div data-log-group="keuangan" class="owner-only bg-white rounded-2xl border border-rose-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-rose-950">Utang Supplier</h2>
@@ -767,7 +872,7 @@
         </div>
 
         <!-- OWNER ONLY: KARYAWAN, KASBON & GAJI RINGKAS -->
-        <div class="owner-only owner-secret bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
+        <div data-log-group="keuangan" class="owner-only owner-secret bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-indigo-50 border-b border-indigo-200 flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-indigo-950">Karyawan, Kasbon &amp; Gaji</h2>
@@ -782,7 +887,7 @@
           </div>
         </div>
         <!-- Backup Data Lokal (ala Juragan Kasir) -->
-        <div class="owner-only owner-secret bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+        <div data-log-group="keuangan" class="owner-only owner-secret bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 class="font-bold text-base text-slate-900">Backup Data Lokal</h2>
             <p class="text-sm text-slate-500">Simpan cadangan stok, transaksi, utang &amp; log ke HP/PC.</p>
@@ -799,7 +904,7 @@
         </div>
 
         <!-- Riwayat Transfer Stok Antar Cabang -->
-        <div class="warehouse-only bg-white rounded-2xl border border-teal-200 shadow-sm overflow-hidden">
+        <div data-log-group="gudang" class="warehouse-only bg-white rounded-2xl border border-teal-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-teal-50 border-b border-teal-200 flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-teal-950">Riwayat Transfer Stok</h2>
@@ -814,7 +919,7 @@
         </div>
 
         <!-- Daftar Piutang / Tempo -->
-        <div class="cashier-only bg-white rounded-2xl border border-amber-300 shadow-sm overflow-hidden">
+        <div data-log-group="kasir" class="cashier-only bg-white rounded-2xl border border-amber-300 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-amber-950">Daftar Piutang / Tempo</h2>
@@ -826,7 +931,7 @@
         </div>
 
         <!-- Riwayat Shift Kasir -->
-        <div class="cashier-only bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
+        <div data-log-group="kasir" class="cashier-only bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-sky-50 border-b border-sky-200 flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base text-sky-950">Riwayat Shift Kasir</h2>
@@ -838,7 +943,7 @@
         </div>
 
         <!-- Price Override Audit Log -->
-        <div class="owner-only bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
+        <div data-log-group="audit" class="owner-only bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
             <div>
               <h2 class="font-bold text-base text-amber-950">Catatan Harga Diubah Kasir</h2>
@@ -850,10 +955,10 @@
         </div>
 
         <!-- Shrinkage / Susut Audit Log -->
-        <div class="owner-only bg-white rounded-2xl border border-rose-200 shadow-sm overflow-hidden">
+        <div data-log-group="audit" class="owner-only bg-white rounded-2xl border border-rose-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-2">
             <div>
-              <h2 class="font-bold text-base text-rose-950">Catatan Susut Bawang &amp; Telur</h2>
+              <h2 class="font-bold text-base text-rose-950">Catatan Susut &amp; Opname</h2>
               <p class="text-sm text-rose-800">Rugi barang susut/pecah (tak bisa diretur).</p>
             </div>
             <span id="log-susut-pill" class="text-[15px] font-extrabold bg-rose-200 text-rose-950 px-2.5 py-0.5 rounded-full shrink-0">Rp 0</span>
@@ -862,7 +967,7 @@
         </div>
 
         <!-- Transaction History -->
-        <div class="cashier-only bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div data-log-group="kasir" class="cashier-only bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <h2 class="font-bold text-base text-slate-800">Riwayat Transaksi</h2>
             <span id="log-tx-pill" class="text-[15px] font-bold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">0</span>
@@ -4053,8 +4158,46 @@
       if (!card) return;
       card.classList.toggle('hidden', incoming.length === 0);
       document.getElementById('home-incoming-count').textContent = incoming.length;
+      const sc = document.getElementById('stok-incoming-card');
+      if (sc) {
+        sc.classList.toggle('hidden', incoming.length === 0);
+        const sn = document.getElementById('stok-incoming-count');
+        if (sn) sn.textContent = incoming.length;
+      }
     }
-    document.getElementById('btn-home-incoming').addEventListener('click', () => switchTab('log'));
+    function applyLogCategory(cat) {
+      const activeCat = cat || 'all';
+      document.querySelectorAll('.log-cat-btn').forEach(b => {
+        const isAct = b.dataset.logCat === activeCat;
+        b.className = isAct
+          ? 'log-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-sm'
+          : 'log-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700';
+      });
+      document.querySelectorAll('#tab-log [data-log-group]').forEach(card => {
+        if (activeCat === 'all' || card.dataset.logGroup === activeCat) {
+          card.classList.remove('log-cat-hidden');
+        } else {
+          card.classList.add('log-cat-hidden');
+        }
+      });
+    }
+    document.querySelectorAll('.log-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyLogCategory(btn.dataset.logCat));
+    });
+    const _origApplyRoleV11 = applyRole;
+    applyRole = function(role, silent) {
+      _origApplyRoleV11(role, silent);
+      applyLogCategory('all');
+    };
+    const btnStokInc = document.getElementById('btn-stok-incoming');
+    if (btnStokInc) btnStokInc.addEventListener('click', () => {
+      switchTab('log');
+      applyLogCategory('gudang');
+    });
+    document.getElementById('btn-home-incoming').addEventListener('click', () => {
+      switchTab('log');
+      if (currentRole === 'owner' || currentRole === 'admin') applyLogCategory('gudang');
+    });
 
     let lastDebtWAText = '';
     function openDebtReceiptModal(tx, amountPaidNow) {
@@ -5939,17 +6082,299 @@
       renderPayrollSection();
     });
 
+    // === BARANG MASUK SUPPLIER (MULTI-BARANG, TANPA PO) ===
+    let stockInCart = [];
+    let binSelectedId = null;
+
+    function initBinDates() {
+      const dEl = document.getElementById('bin-date');
+      const dueEl = document.getElementById('bin-due-date');
+      if (dEl && !dEl.value) dEl.value = new Date().toISOString().slice(0, 10);
+      if (dueEl && !dueEl.value) dueEl.value = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    }
+
+    function syncBinThumb() {
+      const btn = document.getElementById('bin-thumb-btn');
+      if (!btn) return;
+      const p = binSelectedId ? getProduct(binSelectedId) : null;
+      if (!p) { btn.innerHTML = '📦'; return; }
+      if (p.photo) {
+        btn.innerHTML = `<img src="${p.photo}" alt="${p.name}" class="w-full h-full object-cover">`;
+      } else {
+        btn.textContent = p.emoji || '📦';
+      }
+    }
+
+    function populateBinSelect(keepId) {
+      const sel = document.getElementById('bin-product');
+      if (!sel) return;
+      const all = state.products || [];
+      sel.innerHTML = all.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      const target = (keepId && all.some(p => p.id === keepId))
+        ? keepId
+        : (binSelectedId && all.some(p => p.id === binSelectedId) ? binSelectedId : (all[0]?.id || ''));
+      sel.value = target;
+      binSelectedId = target || null;
+      updateBinInfo(true);
+      syncBinThumb();
+    }
+
+    function updateBinInfo(resetUnitAndCost) {
+      const p = binSelectedId ? getProduct(binSelectedId) : null;
+      const info = document.getElementById('bin-info');
+      const uSel = document.getElementById('bin-unit-select');
+      const cInp = document.getElementById('bin-cost');
+      const basisEl = document.getElementById('bin-cost-basis');
+      if (!p || !info || !uSel || !cInp || !basisEl) {
+        if (info) info.textContent = 'Pilih barang dulu dari kolom cari / scan.';
+        return;
+      }
+      if (resetUnitAndCost) {
+        fillUnitSelect(uSel, p, p.unit);
+        basisEl.value = 'entry';
+        cInp.value = p.costPrice || 0;
+      }
+      const qty = Math.max(0, Number(document.getElementById('bin-qty')?.value) || 0);
+      const unitName = uSel.value || p.unit;
+      const factor = getUnitFactor(p, unitName);
+      const baseQty = Number((qty * factor).toFixed(2));
+      const costIn = Math.max(0, Number(cInp.value) || 0);
+      const basis = basisEl.value;
+      const costPerBase = costIn > 0 ? Math.round(basis === 'entry' ? costIn / factor : costIn) : (p.costPrice || 0);
+      const curStock = p.stock[currentLocation] || 0;
+      const subtotal = Math.round(baseQty * costPerBase);
+      info.innerHTML = `Masuk: <strong>+${qty} ${unitName}</strong> = <strong>+${baseQty} ${p.unit}</strong> (stok ${curStock} → ${Number((curStock + baseQty).toFixed(2))} ${p.unit})<br>Modal baru: <strong>${formatRp(costPerBase)} / ${p.unit}</strong> • Subtotal: <strong>${formatRp(subtotal)}</strong>`;
+    }
+
+    function openBinCombo() {
+      const q = (document.getElementById('bin-search')?.value || '').trim().toLowerCase();
+      const curName = binSelectedId ? (getProduct(binSelectedId)?.name || '').toLowerCase() : '';
+      const filterQ = (q && q !== curName) ? q : '';
+      const list = (state.products || []).filter(p =>
+        !filterQ ||
+        p.name.toLowerCase().includes(filterQ) ||
+        String(p.barcode || '').toLowerCase().includes(filterQ) ||
+        (Array.isArray(p.conversions) && p.conversions.some(c => String(c.barcode || '').toLowerCase().includes(filterQ)))
+      );
+      renderComboDropdown(document.getElementById('bin-combo-list'), list, currentLocation, 'Barang tidak ditemukan', 'data-pick-bin');
+    }
+
+    function findProductByBinBarcode(code) {
+      const c = String(code || '').trim().toLowerCase();
+      if (!c) return null;
+      for (const p of (state.products || [])) {
+        if (Array.isArray(p.conversions)) {
+          for (const conv of p.conversions) {
+            if (conv.barcode && String(conv.barcode).trim().toLowerCase() === c) {
+              return { product: p, unit: conv.unit };
+            }
+          }
+        }
+        if (p.barcode && String(p.barcode).trim().toLowerCase() === c) {
+          return { product: p, unit: p.unit };
+        }
+      }
+      return null;
+    }
+
+    function applyBinScanCode(code) {
+      const s = document.getElementById('bin-search');
+      const hit = findProductByBinBarcode(code);
+      if (hit) {
+        if (s) s.value = hit.product.name;
+        binSelectedId = hit.product.id;
+        const pSel = document.getElementById('bin-product');
+        if (pSel) pSel.value = hit.product.id;
+        updateBinInfo(true);
+        const uSel = document.getElementById('bin-unit-select');
+        if (uSel && Array.from(uSel.options).some(o => o.value === hit.unit)) {
+          uSel.value = hit.unit;
+          const f = getUnitFactor(hit.product, hit.unit);
+          document.getElementById('bin-cost').value = Math.round((hit.product.costPrice || 0) * f);
+          updateBinInfo(false);
+        }
+        syncBinThumb();
+        document.getElementById('bin-combo-list')?.classList.add('hidden');
+        showToast(`Dipilih: ${hit.product.name} (${hit.unit})`);
+      } else {
+        if (s) { s.value = code; openBinCombo(); }
+        showToast(`Mencari barang masuk: ${code}`);
+      }
+    }
+
+    function renderBinCart() {
+      const box = document.getElementById('bin-cart-box');
+      const listEl = document.getElementById('bin-cart-list');
+      const cntEl = document.getElementById('bin-cart-count');
+      const totEl = document.getElementById('bin-cart-total');
+      if (!box || !listEl || !cntEl || !totEl) return;
+      if (stockInCart.length === 0) {
+        box.classList.add('hidden');
+        listEl.innerHTML = '';
+        cntEl.textContent = '0 barang';
+        totEl.textContent = 'Rp 0';
+        return;
+      }
+      box.classList.remove('hidden');
+      cntEl.textContent = `${stockInCart.length} barang`;
+      const grand = stockInCart.reduce((s, it) => s + it.totalRp, 0);
+      totEl.textContent = formatRp(grand);
+      listEl.innerHTML = stockInCart.map((it, idx) => `
+        <div class="py-1.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">${it.name}</div>
+            <div class="text-xs text-slate-600">+${it.unitLabel} • Modal ${formatRp(it.unitCostFinal)}/${it.baseUnit}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <strong class="text-sky-900">${formatRp(it.totalRp)}</strong>
+            <button type="button" data-del-bin="${idx}" class="w-6 h-6 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs leading-none">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const _binS = document.getElementById('bin-search');
+    const _binL = document.getElementById('bin-combo-list');
+    if (_binS && _binL) {
+      _binS.addEventListener('focus', openBinCombo);
+      _binS.addEventListener('click', openBinCombo);
+      _binS.addEventListener('input', openBinCombo);
+      _binS.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const val = _binS.value.trim();
+          if (val) applyBinScanCode(val);
+        }
+      });
+      _binL.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-bin]');
+        if (!btn) return;
+        const p = getProduct(btn.dataset.pickBin);
+        if (!p) return;
+        binSelectedId = p.id;
+        _binS.value = p.name;
+        const pSel = document.getElementById('bin-product');
+        if (pSel) pSel.value = p.id;
+        updateBinInfo(true);
+        syncBinThumb();
+        _binL.classList.add('hidden');
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (_binL && !e.target.closest('#bin-combo-list') && !e.target.closest('#bin-search')) {
+        _binL.classList.add('hidden');
+      }
+    });
+    document.getElementById('bin-scan-btn')?.addEventListener('click', () => {
+      openCameraScanModal((code) => applyBinScanCode(code), 'Scan barcode barang masuk supplier.');
+    });
+    document.getElementById('bin-pay-status')?.addEventListener('change', (e) => {
+      document.getElementById('bin-due-wrap')?.classList.toggle('hidden', e.target.value !== 'UTANG');
+    });
+    ['bin-qty', 'bin-cost', 'bin-cost-basis', 'bin-unit-select'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener(id === 'bin-unit-select' || id === 'bin-cost-basis' ? 'change' : 'input', () => {
+        if (id === 'bin-unit-select') {
+          const p = binSelectedId ? getProduct(binSelectedId) : null;
+          if (p && document.getElementById('bin-cost-basis').value === 'entry') {
+            const f = getUnitFactor(p, el.value);
+            document.getElementById('bin-cost').value = Math.round((p.costPrice || 0) * f);
+          }
+        }
+        updateBinInfo(false);
+      });
+    });
+    document.getElementById('btn-add-bin-item')?.addEventListener('click', () => {
+      const p = binSelectedId ? getProduct(binSelectedId) : null;
+      if (!p) { showToast('Pilih barang dulu dari kolom cari / scan.'); return; }
+      const qty = Number(document.getElementById('bin-qty').value) || 0;
+      if (qty <= 0) { showToast('Isi jumlah masuk dulu, bos.'); return; }
+      const unitName = document.getElementById('bin-unit-select').value || p.unit;
+      const factor = getUnitFactor(p, unitName);
+      const baseQty = Number((qty * factor).toFixed(2));
+      const costIn = Number(document.getElementById('bin-cost').value) || 0;
+      const basis = document.getElementById('bin-cost-basis').value;
+      const costPerBase = costIn > 0 ? Math.round(basis === 'entry' ? costIn / factor : costIn) : 0;
+      const unitCostFinal = costPerBase > 0 ? costPerBase : (p.costPrice || 0);
+      const totalRp = Math.round(baseQty * unitCostFinal);
+      const unitLabel = factor > 1 ? `${qty} ${unitName} (${baseQty} ${p.unit})` : `${baseQty} ${p.unit}`;
+      stockInCart.push({
+        productId: p.id, name: p.name, qty, unitName, factor, baseQty, baseUnit: p.unit,
+        unitCostFinal, totalRp, unitLabel
+      });
+      renderBinCart();
+      document.getElementById('bin-qty').value = 1;
+      if (_binS) _binS.value = '';
+      if (_binL) _binL.classList.add('hidden');
+      showToast(`Ditambahkan: ${p.name} (+${unitLabel})`);
+    });
+    document.getElementById('bin-cart-list')?.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del-bin]');
+      if (!del) return;
+      stockInCart.splice(Number(del.dataset.delBin), 1);
+      renderBinCart();
+    });
+    document.getElementById('btn-submit-bin')?.addEventListener('click', () => {
+      if (stockInCart.length === 0) {
+        showToast('Klik "+ Tambah ke Daftar Masuk" dulu, bos.');
+        return;
+      }
+      initBinDates();
+      const supplier = document.getElementById('bin-supplier').value.trim() || 'Supplier Umum';
+      const inDate = document.getElementById('bin-date').value || new Date().toISOString().slice(0, 10);
+      const payStatus = document.getElementById('bin-pay-status').value;
+      const dueDate = payStatus === 'UTANG' ? (document.getElementById('bin-due-date').value || '') : '';
+      const note = document.getElementById('bin-note').value.trim();
+      const batchId = 'BIN-' + String(Date.now()).slice(-4);
+      const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      let totalNota = 0;
+      stockInCart.forEach((it, idx) => {
+        const p = getProduct(it.productId);
+        if (!p) return;
+        p.stock[currentLocation] = Number(((p.stock[currentLocation] || 0) + it.baseQty).toFixed(2));
+        if (it.unitCostFinal > 0) p.costPrice = it.unitCostFinal;
+        addFifoBatch(p, it.baseQty, it.unitCostFinal, inDate, supplier);
+        totalNota += it.totalRp;
+        state.stockInLogs.unshift({
+          id: `${batchId}-${idx + 1}`, batchId, productId: p.id, name: p.name, qty: it.baseQty, unit: p.unit,
+          cost: it.unitCostFinal, totalRp: it.totalRp, supplier, date: inDate, payStatus, dueDate,
+          paidRp: payStatus === 'LUNAS' ? it.totalRp : 0,
+          note: [it.factor > 1 ? `Input: ${it.unitLabel}` : '', `Nota ${batchId}`, note].filter(Boolean).join(' • '),
+          location: currentLocation, locationName: LOCATIONS[currentLocation].name,
+          time: nowTime
+        });
+      });
+      const count = stockInCart.length;
+      stockInCart = [];
+      renderBinCart();
+      document.getElementById('bin-supplier').value = '';
+      document.getElementById('bin-note').value = '';
+      document.getElementById('bin-pay-status').value = 'LUNAS';
+      document.getElementById('bin-due-wrap').classList.add('hidden');
+      if (_binS) _binS.value = '';
+      saveState();
+      renderAll();
+      showToast(`Barang masuk ${count} item (${formatRp(totalNota)}) tersimpan!`);
+    });
+
     const _origRenderAllV4 = renderAll;
     renderAll = function() {
       _origRenderAllV4();
       renderLabaRugi();
       renderSupplierDebts();
       renderPayrollSection();
+      initBinDates();
+      populateBinSelect(binSelectedId);
+      renderBinCart();
     };
     ensureV4State();
     renderLabaRugi();
     renderSupplierDebts();
     renderPayrollSection();
+    initBinDates();
+    populateBinSelect(binSelectedId);
+    renderBinCart();
 
   </script>
 
