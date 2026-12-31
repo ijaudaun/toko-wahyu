@@ -2874,6 +2874,15 @@
       const { lines, grandTotal, wholesaleSavings } = computeCartPricing();
       if (lines.length === 0) return;
 
+      if (paymentMethod === 'Tempo / Piutang') {
+        const custCheck = (document.getElementById('customer-input')?.value || '').trim();
+        if (!custCheck) {
+          showToast('Isi nama pelanggan dulu untuk transaksi Tempo / Piutang!');
+          document.getElementById('customer-input')?.focus();
+          return;
+        }
+      }
+
       const loc = LOCATIONS[currentLocation];
       state.counters[currentLocation] = (state.counters[currentLocation] || 0) + 1;
       const invoice = `${loc.prefix}-${String(state.counters[currentLocation]).padStart(4, '0')}`;
@@ -2893,12 +2902,6 @@
       let splitOtherMethod = '';
 
       if (paymentMethod === 'Tempo / Piutang') {
-        const custCheck = (document.getElementById('customer-input')?.value || '').trim();
-        if (!custCheck) {
-          showToast('Isi nama pelanggan dulu untuk transaksi Tempo / Piutang!');
-          document.getElementById('customer-input')?.focus();
-          return;
-        }
         dueDate = document.getElementById('tempo-due-input').value || getOffsetDateISO(7);
         const dp = Math.min(grandTotal, Math.max(0, Number(document.getElementById('tempo-dp-input').value) || 0));
         paidAmount = dp;
@@ -5443,7 +5446,7 @@
               ${units.map(u => `<option value="${u}" ${u === c.unit ? 'selected' : ''}>${u}</option>`).join('')}
             </select>
             <span class="font-bold text-slate-600 shrink-0">=</span>
-            <input type="number" min="2" value="${c.qty || 12}" class="np-conv-qty w-16 border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold">
+            <input type="number" min="2" value="${c.qty !== undefined && c.qty !== null ? c.qty : 12}" class="np-conv-qty w-16 border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold">
             <span class="text-slate-600 font-semibold truncate">${baseUnit}</span>
             <button type="button" data-del-conv="${idx}" class="ml-auto text-rose-600 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50">&times;</button>
           </div>
