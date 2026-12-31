@@ -245,6 +245,44 @@
   body[data-device="desktop"]:not([data-tab="kasir"]) #sheet-cart {
     display: none !important;
   }
+  /* v18: Ramping otomatis di HP mode landscape (tinggi layar pendek) */
+  @media (max-height: 520px) {
+    body[data-device="desktop"] header {
+      padding-top: 0.35rem !important;
+      padding-bottom: 0.35rem !important;
+    }
+    body[data-device="desktop"] .app-workspace {
+      min-height: calc(100vh - 64px);
+    }
+    body[data-device="desktop"] nav.app-nav {
+      top: 64px;
+      width: 132px;
+      min-width: 132px;
+      max-width: 132px;
+      padding: 0.5rem 0.375rem;
+      min-height: calc(100vh - 64px);
+    }
+    body[data-device="desktop"] nav.app-nav .nav-tab {
+      padding: 0.5rem 0.5rem;
+      gap: 0.45rem;
+    }
+    body[data-device="desktop"] nav.app-nav .nav-tab span:not(#nav-log-badge) {
+      font-size: 13px;
+    }
+    body[data-device="desktop"] main.app-main {
+      padding: 0.5rem 0.65rem 1.25rem 0.65rem;
+    }
+    body[data-device="desktop"] #product-list {
+      grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+      gap: 0.5rem;
+    }
+    body[data-device="desktop"][data-tab="kasir"] #sheet-cart {
+      top: 64px;
+      width: 265px;
+      min-width: 265px;
+      height: calc(100vh - 64px);
+    }
+  }
   @media print {
     body[data-device] #sheet-cart { display: none !important; }
   }
@@ -573,7 +611,7 @@
             Lihat
           </button>
         </div>
-        <div id="kasir-tip" class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-sm text-amber-900">
+        <div id="kasir-tip" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-sm text-amber-900">
           <strong>JasJus</strong> (1 renteng = 10 sachet): ecer <strong>Rp 5.000</strong> • campur 5+ (Pak) <strong>Rp 4.200</strong> • campur 30+ (Dus) <strong>Rp 3.800</strong>. Stok tetap per rasa!
         </div>
 
@@ -681,6 +719,12 @@
               </div>
             </div>
             <input id="bin-note" type="text" placeholder="No. nota supplier / catatan (opsional)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-[15px]">
+            <div class="flex items-center gap-2">
+              <input id="bin-photo-input" type="file" accept="image/*" capture="environment" class="hidden">
+              <button id="bin-photo-btn" type="button" class="px-3 py-2 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-900 text-sm font-bold shrink-0">📷 Foto Nota / Invoice</button>
+              <div id="bin-photo-preview" class="text-xs text-slate-500 truncate flex-1">Opsional — otomatis dikecilkan</div>
+              <button id="bin-photo-clear" type="button" class="hidden text-xs font-bold text-rose-600 px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 shrink-0">Hapus</button>
+            </div>
             <button id="btn-submit-bin" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-[15px] shadow-sm transition">
               Simpan Barang Masuk
             </button>
@@ -817,6 +861,12 @@
                 <label for="adj-note" class="block text-sm font-semibold text-slate-700 mb-1">Catatan (opsional)</label>
                 <input id="adj-note" type="text" placeholder="mis. dus basah / pecah" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-[15px]">
               </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="adj-photo-input" type="file" accept="image/*" capture="environment" class="hidden">
+              <button id="adj-photo-btn" type="button" class="px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-900 text-sm font-bold shrink-0">📷 Foto Bukti Rusak</button>
+              <div id="adj-photo-preview" class="text-xs text-slate-500 truncate flex-1">Opsional — otomatis dikecilkan</div>
+              <button id="adj-photo-clear" type="button" class="hidden text-xs font-bold text-rose-600 px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 shrink-0">Hapus</button>
             </div>
             <div id="adj-summary" class="bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-1 text-[15px]"></div>
             <button id="btn-save-adj" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-[15px] shadow-sm transition">
@@ -1501,9 +1551,53 @@
         <input id="rcv-qty-input" type="number" step="0.5" min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-bold">
       </div>
       <input id="rcv-note-input" type="text" placeholder="Catatan kondisi / alasan selisih (opsional)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-[15px]">
+      <div class="flex items-center gap-2">
+        <input id="rcv-photo-input" type="file" accept="image/*" capture="environment" class="hidden">
+        <button id="rcv-photo-btn" type="button" class="px-3 py-2 rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-bold shrink-0">📷 Foto Kondisi / Selisih</button>
+        <div id="rcv-photo-preview" class="text-xs text-slate-500 truncate flex-1">Opsional (penting bila selisih)</div>
+        <button id="rcv-photo-clear" type="button" class="hidden text-xs font-bold text-rose-600 px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 shrink-0">Hapus</button>
+      </div>
       <div class="flex gap-2 pt-1">
         <button id="rcv-cancel" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-[15px] font-bold text-slate-700">Batal</button>
         <button id="rcv-confirm" type="button" class="flex-1 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-[15px] font-bold">Terima &amp; Tambah Stok</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PELUNASAN UTANG SUPPLIER + FOTO BUKTI -->
+  <div id="modal-pay-supplier" class="fixed inset-0 bg-slate-900/65 z-[75] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-base text-emerald-950">Lunasi Utang Supplier</h3>
+          <p id="sp-subtitle" class="text-sm text-slate-500 mt-0.5">-</p>
+        </div>
+        <button id="sp-close" type="button" class="text-slate-400 hover:text-slate-700 text-[22px] leading-none">&times;</button>
+      </div>
+      <div id="sp-detail" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm text-emerald-950"></div>
+      <div class="flex items-center gap-2">
+        <input id="sp-photo-input" type="file" accept="image/*" capture="environment" class="hidden">
+        <button id="sp-photo-btn" type="button" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold shrink-0">📷 Foto Bukti Transfer</button>
+        <div id="sp-photo-preview" class="text-xs text-slate-500 truncate flex-1">Opsional — kuitansi / m-banking</div>
+        <button id="sp-photo-clear" type="button" class="hidden text-xs font-bold text-rose-600 px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 shrink-0">Hapus</button>
+      </div>
+      <input id="sp-note" type="text" placeholder="Catatan transfer / no. referensi (opsional)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-[14px]">
+      <div class="flex gap-2 pt-1">
+        <button id="sp-cancel" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-[15px] font-bold text-slate-700">Batal</button>
+        <button id="sp-confirm" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[15px] font-bold">Konfirmasi Lunas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIHAT FOTO DOKUMEN -->
+  <div id="modal-photo-viewer" class="fixed inset-0 bg-slate-900/80 z-[90] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-3 shadow-2xl space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="pv-title" class="font-bold text-sm text-slate-900 truncate">Foto Dokumen</h3>
+        <button id="pv-close" type="button" class="text-slate-500 hover:text-slate-800 text-[24px] leading-none px-1">&times;</button>
+      </div>
+      <div class="bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center max-h-[70vh]">
+        <img id="pv-img" src="" alt="Bukti dokumen" class="max-w-full max-h-[70vh] object-contain">
       </div>
     </div>
   </div>
@@ -1650,7 +1744,10 @@
               <span class="block text-sm font-bold text-emerald-950">Konversi Multi-Satuan (opsional)</span>
               <span id="np-conv-base-hint" class="text-[12px] text-emerald-800">Stok disimpan di satuan terkecil: <strong>pcs</strong></span>
             </div>
-            <button id="np-add-conv" type="button" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1.5 rounded-lg shrink-0">+ Tambah Satuan</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="np-conv-new-unit" type="button" title="Tambah nama satuan baru (slop, gram, liter, dll)" class="text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-400 px-2 py-1.5 rounded-lg">+ Jenis</button>
+              <button id="np-add-conv" type="button" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1.5 rounded-lg">+ Tambah Baris</button>
+            </div>
           </div>
           <div id="np-conv-list" class="space-y-1.5"></div>
           <input id="np-packnote" type="text" placeholder="Catatan kemasan tambahan (otomatis terisi dari konversi)" class="w-full bg-white border border-emerald-200 rounded-lg px-2.5 py-1.5 text-[13px]">
@@ -2053,7 +2150,15 @@
     }
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (e) {
+        if (typeof showToast === 'function') {
+          showToast('Memori HP hampir penuh — hapus beberapa foto lama atau backup data dulu.');
+        }
+        return false;
+      }
     }
 
     let state = loadState();
@@ -3101,6 +3206,7 @@
             <div class="font-bold text-slate-900">${l.title}</div>
             <div class="text-sm text-slate-500">${l.detail}</div>
             <div class="text-[13px] text-slate-400">${l.locationName} • ${l.time}${l.note ? ` • "${l.note}"` : ''}</div>
+            ${l.photo ? `<button type="button" data-view-doc-photo="susut:${l.id}" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-lg">📷 Lihat Foto Bukti</button>` : ''}
           </div>
           <div class="text-right shrink-0">
             <div class="font-extrabold text-rose-700">-${formatRp(l.lossRp)}</div>
@@ -3939,6 +4045,7 @@
             <div class="text-sm font-semibold text-slate-800 mt-0.5">${summary}</div>
             <div class="text-sm text-teal-800">${LOCATIONS[t.from].name} → ${LOCATIONS[t.to].name}</div>
             <div class="text-[13px] text-slate-400">${t.time}${t.note ? ` • "${t.note}"` : ''}${t.receiveNote ? ` • Terima: "${t.receiveNote}"` : ''}</div>
+            ${t.receivePhoto ? `<button type="button" data-view-doc-photo="trf:${t.code}" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-lg">📷 Lihat Foto Kondisi</button>` : ''}
           </div>
           <div class="flex flex-col gap-1 shrink-0">
             ${isTransit ? `<button type="button" data-receive-trf="${t.code}" class="bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold px-2.5 py-1.5 rounded-lg">Terima Barang</button>` : ''}
@@ -4184,6 +4291,8 @@
         </div>
       `).join('');
       document.getElementById('rcv-note-input').value = '';
+      window._rcvPhotoData = null;
+      if (typeof _updateDocPhotoUI === 'function') _updateDocPhotoUI('rcv', null);
       const m = document.getElementById('modal-receive-trf');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
@@ -4218,14 +4327,17 @@
       t.status = 'RECEIVED';
       t.receivedQty = items.length === 1 ? items[0].receivedQty : items.reduce((s, it) => s + it.receivedQty, 0);
       t.receiveNote = rcvNote;
+      t.receivePhoto = window._rcvPhotoData || null;
       t.receivedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      window._rcvPhotoData = null;
       saveState();
       closeReceiveModal();
       renderAll();
+      const firstName = items[0] ? items[0].productName : 'Barang';
       if (hasAnyDiff) {
-        showToast(`${t.code} diterima dengan selisih — tercatat di Log!`);
+        showToast(`${t.code} diterima dengan selisih — stok ${LOCATIONS[t.to].short} diperbarui!`);
       } else {
-        showToast(`${t.code} diterima lengkap (${items.length} barang)! Stok ${LOCATIONS[t.to].short} bertambah.`);
+        showToast(`${t.code} diterima! ${items.length > 1 ? items.length + ' barang' : firstName} aktif di stok ${LOCATIONS[t.to].short}.`);
       }
     });
 
@@ -4283,7 +4395,7 @@
     });
     document.getElementById('btn-home-incoming').addEventListener('click', () => {
       switchTab('log');
-      if (currentRole === 'owner' || currentRole === 'admin') applyLogCategory('gudang');
+      applyLogCategory('gudang');
     });
 
     let lastDebtWAText = '';
@@ -4397,9 +4509,11 @@
       const lbl = document.getElementById('active-role-label');
       if (lbl) lbl.textContent = ROLE_META[role].label;
       if (btn) btn.firstChild.textContent = ROLE_META[role].icon + ' ';
-      // If Gudang is currently on Kasir tab, redirect cleanly to Stok
+      // v18: Kasir langsung masuk layar Kasir yang fokus; Gudang ke Stok
       if (role === 'gudang' && currentTab === 'kasir') {
         switchTab('stok');
+      } else if (role === 'kasir') {
+        switchTab('kasir');
       }
       if (!silent) showToast(ROLE_META[role].desc);
     }
@@ -4609,11 +4723,18 @@
         if (!state.categories.includes(raw)) state.categories.push(raw);
         populateProductDropdowns(raw, document.getElementById('np-unit').value, document.getElementById('np-group').value);
         showToast(`Kategori "${raw}" ditambahkan!`);
-      } else if (qaType === 'unit') {
-        const clean = raw.toLowerCase();
-        if (!state.units.includes(clean)) state.units.push(clean);
-        populateProductDropdowns(document.getElementById('np-category').value, clean, document.getElementById('np-group').value);
-        showToast(`Satuan "${clean}" ditambahkan!`);
+      } else if (qaType === 'unit' || qaType === 'unit-conv') {
+        const clean = raw.toLowerCase().replace(/\s+/g, ' ').trim();
+        const exists = (state.units || []).some(u => String(u).toLowerCase() === clean);
+        if (exists) {
+          showToast(`Satuan "${clean}" sudah ada di daftar.`);
+        } else {
+          state.units.push(clean);
+          showToast(`Satuan "${clean}" ditambahkan!`);
+        }
+        const keepBase = qaType === 'unit-conv' ? document.getElementById('np-unit').value : clean;
+        populateProductDropdowns(document.getElementById('np-category').value, keepBase, document.getElementById('np-group').value);
+        if (typeof renderConvRows === 'function') renderConvRows();
       } else if (qaType === 'group') {
         if (!state.groups.includes(raw)) state.groups.push(raw);
         populateProductDropdowns(document.getElementById('np-category').value, document.getElementById('np-unit').value, raw);
@@ -4712,7 +4833,44 @@
       const bulkRaw = Number(document.getElementById('np-bulk').value) || 0;
       const minStock = Math.max(0, Number(document.getElementById('np-minstock').value) || 0);
       const showBJ = document.getElementById('np-show-bj').checked;
-      const cleanConvs = collectConvRows().filter(c => c.unit && c.unit !== unit && c.qty > 1);
+      const rawConvs = collectConvRows();
+      const baseLower = String(unit || '').toLowerCase();
+      const seenConvUnits = new Set();
+      const revRules = {
+        'kg': ['g', 'gr', 'gram', 'ons', 'mg'],
+        'liter': ['ml', 'cc'],
+        'l': ['ml', 'cc'],
+        'lusin': ['pcs', 'biji', 'buah', 'bh']
+      };
+      for (const c of rawConvs) {
+        const cu = String(c.unit || '').trim().toLowerCase();
+        if (!cu) continue;
+        if (cu === baseLower) {
+          showToast(`Konversi "${cu}" tidak boleh sama dengan Satuan Utama!`);
+          return;
+        }
+        if (seenConvUnits.has(cu)) {
+          showToast(`Satuan konversi "${cu}" kembar — hapus salah satu barisnya.`);
+          return;
+        }
+        seenConvUnits.add(cu);
+        if ((Number(c.qty) || 0) <= 1) {
+          showToast(`Isi konversi "${cu}" harus lebih dari 1 ${unit}.`);
+          return;
+        }
+        if (revRules[baseLower] && revRules[baseLower].includes(cu)) {
+          showToast(`Arah satuan terbalik: taruh "${cu}" sebagai Satuan Utama di atas, lalu "${baseLower}" di konversi.`);
+          return;
+        }
+      }
+      const cleanConvs = rawConvs.filter(c => c.unit && c.unit !== unit && c.qty > 1);
+      let priceWarnMsg = '';
+      for (const c of cleanConvs) {
+        if ((Number(c.sellPrice) || 0) > (retailPrice * Number(c.qty)) && retailPrice > 0) {
+          priceWarnMsg = `Cek lagi: harga jual/${c.unit} lebih tinggi dari ecer × ${c.qty}.`;
+          break;
+        }
+      }
       const autoPack = cleanConvs.map(c => `1 ${c.unit} = ${c.qty} ${unit}`).join(' · ');
       const finalPackNote = packNote || autoPack;
       const stockObj = {
@@ -4724,6 +4882,15 @@
       if (editingFullProductId) {
         const p = getProduct(editingFullProductId);
         if (p) {
+          const hasTx = (state.transactions || []).some(tx => (tx.items || []).some(it => it.productId === p.id))
+            || (state.stockInLogs || []).some(l => l.productId === p.id)
+            || (state.transferLogs || []).some(t => getTransferItems(t).some(it => it.productId === p.id));
+          const oldConvSig = JSON.stringify((p.conversions || []).map(c => [c.unit, Number(c.qty)]));
+          const newConvSig = JSON.stringify(cleanConvs.map(c => [c.unit, Number(c.qty)]));
+          if (hasTx && currentRole !== 'owner' && (p.unit !== unit || oldConvSig !== newConvSig)) {
+            showToast('Satuan & angka konversi barang yang sudah ada transaksi dikunci khusus Owner.');
+            return;
+          }
           p.name = name; p.category = category; p.unit = unit; p.group = group;
           const priceChanged = (p.retailPrice !== retailPrice) || (p.wholesalePrice !== wholesalePrice) || ((p.bulkPrice || 0) !== bulkRaw);
           if (priceChanged) p.labelDirty = true;
@@ -4733,12 +4900,12 @@
           p.stock = {
             PUSAT: p.stock.PUSAT || 0,
             MINIMARKET: p.stock.MINIMARKET || 0,
-            BANJARMASIN: showBJ ? (p.stock.BANJARMASIN === null || p.stock.BANJARMASIN === undefined ? 0 : p.stock.BANJARMASIN) : null
+            BANJARMASIN: (showBJ || (p.stock.BANJARMASIN || 0) > 0) ? (p.stock.BANJARMASIN === null || p.stock.BANJARMASIN === undefined ? 0 : p.stock.BANJARMASIN) : null
           };
           if (bulkRaw > 0) { p.minBulk = 30; p.bulkPrice = bulkRaw; }
           else { delete p.minBulk; delete p.bulkPrice; }
         }
-        showToast(`"${name}" berhasil diperbarui!`);
+        showToast(priceWarnMsg ? `"${name}" disimpan. ${priceWarnMsg}` : `"${name}" berhasil diperbarui!`);
       } else {
         const newProd = {
           id: 'prd-' + Date.now(), name, unit, category, group, barcode, packNote: finalPackNote, conversions: cleanConvs,
@@ -4974,9 +5141,12 @@
         locationName: LOCATIONS[currentLocation].name,
         byRole: (typeof currentRole !== 'undefined' && ROLE_META[currentRole]) ? ROLE_META[currentRole].label : 'Owner',
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        note
+        note,
+        photo: window._adjPhotoData || null
       });
       document.getElementById('adj-note').value = '';
+      window._adjPhotoData = null;
+      if (typeof _updateDocPhotoUI === 'function') _updateDocPhotoUI('adj', null);
       saveState();
       populateAdjSelect();
       renderAll();
@@ -6034,7 +6204,8 @@
           <div class="py-2 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-bold text-slate-900 truncate">${d.supplier || 'Supplier'} • ${d.name}</div>
-              <div class="text-xs text-slate-500 leading-snug"><span class="whitespace-nowrap">Lunas: ${d.paidDate || d.date || '-'}${d.paidTime ? ' ' + d.paidTime : ''}</span>${d.paidBy ? ` • <strong>${d.paidBy}</strong>` : ''}</div>
+              <div class="text-xs text-slate-500 leading-snug"><span class="whitespace-nowrap">Lunas: ${d.paidDate || d.date || '-'}${d.paidTime ? ' ' + d.paidTime : ''}</span>${d.paidBy ? ` • <strong>${d.paidBy}</strong>` : ''}${d.paidNote ? ` • "${d.paidNote}"` : ''}</div>
+              ${d.paidPhoto ? `<button type="button" data-view-doc-photo="sup:${d.id}" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">📷 Lihat Bukti Lunas</button>` : ''}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <strong class="text-emerald-700">${formatRp(d.totalRp || d.paidRp || 0)}</strong>
@@ -6166,15 +6337,15 @@
       if (!btn) return;
       const log = (state.stockInLogs || []).find(l => l.id === btn.dataset.paySup);
       if (!log) return;
-      log.payStatus = 'LUNAS';
-      log.paidRp = log.totalRp || 0;
-      log.paidDate = new Date().toISOString().slice(0, 10);
-      log.paidTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      log.paidBy = (typeof ROLE_META !== 'undefined' && ROLE_META[currentRole]) ? ROLE_META[currentRole].label : 'Owner';
-      saveState();
-      renderSupplierDebts();
-      if (typeof renderOwnerDashboard === 'function') renderOwnerDashboard();
-      showToast(`Utang ke ${log.supplier} dilunasi (${log.paidBy})!`);
+      window._payingSupId = log.id;
+      window._spPhotoData = null;
+      if (typeof _updateDocPhotoUI === 'function') _updateDocPhotoUI('sp', null);
+      document.getElementById('sp-subtitle').textContent = `${log.supplier || 'Supplier'} • ${log.name}`;
+      const sisa = (log.totalRp || 0) - (log.paidRp || 0);
+      document.getElementById('sp-detail').innerHTML = `Total Tagihan: <strong>${formatRp(sisa)}</strong> • Jatuh Tempo: <strong>${log.dueDate || '-'}</strong>`;
+      document.getElementById('sp-note').value = '';
+      const m = document.getElementById('modal-pay-supplier');
+      m.classList.remove('hidden'); m.classList.add('flex');
     });
 
     document.getElementById('btn-add-emp').addEventListener('click', () => openPayrollModal('ADD_EMP'));
@@ -6494,7 +6665,8 @@
           paidRp: payStatus === 'LUNAS' ? it.totalRp : 0,
           note: [it.factor > 1 ? `Input: ${it.unitLabel}` : '', `Nota ${batchId}`, note].filter(Boolean).join(' • '),
           location: currentLocation, locationName: LOCATIONS[currentLocation].name,
-          time: nowTime
+          time: nowTime,
+          photo: window._binPhotoData || null
         });
       });
       const count = stockInCart.length;
@@ -6505,6 +6677,8 @@
       document.getElementById('bin-pay-status').value = 'LUNAS';
       document.getElementById('bin-due-wrap').classList.add('hidden');
       if (_binS) _binS.value = '';
+      window._binPhotoData = null;
+      if (typeof _updateDocPhotoUI === 'function') _updateDocPhotoUI('bin', null);
       saveState();
       renderAll();
       showToast(`Barang masuk ${count} item (${formatRp(totalNota)}) tersimpan!`);
@@ -6628,6 +6802,7 @@
             </div>
             <div class="text-sm font-semibold text-slate-800 mt-0.5">${l.name} (+${l.qty} ${l.unit || ''})</div>
             <div class="text-xs text-slate-500">${l.date || '-'}${l.time ? ' ' + l.time : ''} • ${l.locationName || '-'}${l.note ? ` • ${l.note}` : ''}</div>
+            ${(!hideCost && l.photo) ? `<button type="button" data-view-doc-photo="stockin:${l.id}" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-lg">📷 Lihat Foto Nota</button>` : ''}
           </div>
           ${hideCost ? '' : `<div class="text-right shrink-0">
             <div class="font-extrabold text-sky-900">${formatRp(l.totalRp || 0)}</div>
@@ -6716,6 +6891,129 @@
     renderOwnerDashboard();
     renderStockInLogs();
 
+
+    // === v18: DOC PHOTO COMPRESSION, VIEWER, PAY SUPPLIER & + JENIS SATUAN ===
+    window._binPhotoData = null;
+    window._adjPhotoData = null;
+    window._rcvPhotoData = null;
+    window._spPhotoData = null;
+    window._payingSupId = null;
+
+    function _updateDocPhotoUI(prefix, dataUrl) {
+      const prev = document.getElementById(`${prefix}-photo-preview`);
+      const clr = document.getElementById(`${prefix}-photo-clear`);
+      if (prev) prev.innerHTML = dataUrl ? `<span class="text-emerald-700 font-bold">Foto terlampir ✓</span>` : 'Opsional — otomatis dikecilkan';
+      if (clr) clr.classList.toggle('hidden', !dataUrl);
+    }
+
+    function _compressDocPhoto(file, cb) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 800;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL('image/jpeg', 0.62));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    [
+      ['bin', () => window._binPhotoData, v => { window._binPhotoData = v; }],
+      ['adj', () => window._adjPhotoData, v => { window._adjPhotoData = v; }],
+      ['rcv', () => window._rcvPhotoData, v => { window._rcvPhotoData = v; }],
+      ['sp',  () => window._spPhotoData,  v => { window._spPhotoData = v; }]
+    ].forEach(([prefix, getter, setter]) => {
+      const btn = document.getElementById(`${prefix}-photo-btn`);
+      const inp = document.getElementById(`${prefix}-photo-input`);
+      const clr = document.getElementById(`${prefix}-photo-clear`);
+      if (btn && inp) btn.addEventListener('click', () => inp.click());
+      if (inp) inp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        _compressDocPhoto(file, (url) => {
+          setter(url);
+          _updateDocPhotoUI(prefix, url);
+        });
+        e.target.value = '';
+      });
+      if (clr) clr.addEventListener('click', () => {
+        setter(null);
+        _updateDocPhotoUI(prefix, null);
+      });
+    });
+
+    function closePaySupplierModal() {
+      const m = document.getElementById('modal-pay-supplier');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      window._payingSupId = null;
+    }
+    document.getElementById('sp-close')?.addEventListener('click', closePaySupplierModal);
+    document.getElementById('sp-cancel')?.addEventListener('click', closePaySupplierModal);
+    document.getElementById('sp-confirm')?.addEventListener('click', () => {
+      const log = (state.stockInLogs || []).find(l => l.id === window._payingSupId);
+      if (!log) return;
+      log.payStatus = 'LUNAS';
+      log.paidRp = log.totalRp || 0;
+      log.paidDate = new Date().toISOString().slice(0, 10);
+      log.paidTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      log.paidBy = (typeof ROLE_META !== 'undefined' && ROLE_META[currentRole]) ? ROLE_META[currentRole].label : 'Owner';
+      log.paidNote = (document.getElementById('sp-note')?.value || '').trim();
+      log.paidPhoto = window._spPhotoData || null;
+      window._spPhotoData = null;
+      saveState();
+      closePaySupplierModal();
+      renderSupplierDebts();
+      if (typeof renderStockInLogs === 'function') renderStockInLogs();
+      if (typeof renderOwnerDashboard === 'function') renderOwnerDashboard();
+      showToast(`Utang ke ${log.supplier} dilunasi (${log.paidBy})!`);
+    });
+
+    function openPhotoViewer(title, dataUrl) {
+      if (!dataUrl) return;
+      document.getElementById('pv-title').textContent = title || 'Foto Dokumen';
+      document.getElementById('pv-img').src = dataUrl;
+      const m = document.getElementById('modal-photo-viewer');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closePhotoViewer() {
+      const m = document.getElementById('modal-photo-viewer');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      const img = document.getElementById('pv-img');
+      if (img) img.src = '';
+    }
+    document.getElementById('pv-close')?.addEventListener('click', closePhotoViewer);
+    document.getElementById('modal-photo-viewer')?.addEventListener('click', (e) => {
+      if (e.target.id === 'modal-photo-viewer') closePhotoViewer();
+    });
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-view-doc-photo]');
+      if (!btn) return;
+      const [kind, id] = String(btn.dataset.viewDocPhoto || '').split(':');
+      if (kind === 'stockin') {
+        const l = (state.stockInLogs || []).find(x => x.id === id);
+        if (l && l.photo) openPhotoViewer(`Nota Masuk • ${l.supplier || 'Supplier'}`, l.photo);
+      } else if (kind === 'sup') {
+        const l = (state.stockInLogs || []).find(x => x.id === id);
+        if (l && l.paidPhoto) openPhotoViewer(`Bukti Lunas • ${l.supplier || 'Supplier'}`, l.paidPhoto);
+      } else if (kind === 'trf') {
+        const t = (state.transferLogs || []).find(x => x.code === id);
+        if (t && t.receivePhoto) openPhotoViewer(`Bukti Terima • ${t.code}`, t.receivePhoto);
+      } else if (kind === 'susut') {
+        const l = (state.shrinkageLogs || []).find(x => x.id === id);
+        if (l && l.photo) openPhotoViewer(`Bukti Susut • ${l.title}`, l.photo);
+      }
+    });
+
+    document.getElementById('np-conv-new-unit')?.addEventListener('click', () => {
+      openQuickAdd('unit-conv', 'Tambah Jenis Satuan Baru', 'mis. slop, gram, liter, kaleng');
+    });
   </script>
 
 
